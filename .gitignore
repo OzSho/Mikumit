@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+out/
+release/
+build/*.tmp
+coverage/
+.vite/
+.cache/
+*.log
+*.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.eslintcache
+
+# Local runtime data (never commit user data or map images)
+/data/
+/test-data/
+/fixtures-local/
+/shelter-data.json
+/shelter-data.json.*
+/maps/
+/source.json
+/map-source.json
+
+# Backups
+*.bak
+*.bak.*
+
+# Secrets and environment
+.env
+.env.*
+*.token
+github-token.txt
+
+# Installer / package artifacts
+*.AppImage
+*.exe
+*.dmg
+*.msi
+
+# Agent / local tooling state
+.reasonix/

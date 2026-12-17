@@ -1,0 +1,36 @@
+appId: com.mikumit.app
+productName: Mikumit
+directories:
+  buildResources: build
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{AGENTS.md,SPEC.md,DECISIONS.md,skills-lock.json}'
+  - '!.reasonix/**'
+  - '!maps/**'
+asarUnpack:
+  - resources/**
+win:
+  executableName: mikumit
+  target:
+    - target: portable
+      arch:
+        - x64
+portable:
+  artifactName: mikumit-${version}-portable.${ext}
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  maintainer: Mikumit
+  category: Utility
+appImage:
+  artifactName: mikumit-${version}.${ext}
+npmRebuild: false
+publish: null

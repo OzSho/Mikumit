@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "electron-best-practices": {
+      "commit": "e02ec7e226a6e4f8419fd3b88a1d8e472d421b32",
+      "computedHash": "b7f894103739114dc610ee76fda37b61e80d25672df708974df12874841e4eec",
+      "skillPath": "skills/tech/development/tooling/electron-best-practices/SKILL.md",
+      "source": "jwynia/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
