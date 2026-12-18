@@ -1,6 +1,6 @@
 {
   "name": "shelter-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Portable desktop app for mapping bomb shelters, groups, and manual assignments with straight-line coverage radii and a Hebrew RTL UI",
   "main": "./out/main/index.js",
   "author": "Oz Shoshani",
