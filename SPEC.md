@@ -1,5 +1,11 @@
 # Shelter Manager — SPEC
 
+> **Note (post-M8):** This SPEC documents the v1 baseline (M1–M8).
+> Milestones M9 onward, and every delta from this document, are
+> recorded in `DECISIONS.md`. Where `SPEC.md` and `DECISIONS.md`
+> conflict, **`DECISIONS.md` wins** — SPEC is the design intent, not
+> the running truth.
+
 ## 0. Purpose
 Portable desktop app (Windows 10+ / Linux) for mapping bomb shelters and the
 people assigned to them, with straight-line coverage radii, time-aware
@@ -13,11 +19,16 @@ Any change requires an explicit entry in DECISIONS.md.
    no walking-time polygons.
 3. **Radius override is clamped to the computed default.** Larger values are
    rejected with a warning. The user may only choose smaller.
-4. **Persistence is a single JSON file** with atomic writes and one writer.
-   No SQLite in v1.
+4. **Persistence is a single ProjectData JSON file** (`shelter-data.json`)
+   with atomic writes and one writer. Auxiliary config files
+   (`source.json`, `map-source.json`, `ortho-map.json`, `layers/*.geojson`)
+   live alongside it and are NOT part of ProjectData. No SQLite in v1.
 5. **UI is Hebrew, RTL, Heebo.** Strings are externalized, but only Hebrew ships.
 6. **Overcapacity is a warning, never a hard block.**
-7. **`src/shared/domain/types.ts` is frozen.** Do not edit without a decision.
+7. **`src/shared/domain/types.ts` is frozen** — changes require an explicit
+   DECISIONS entry. **Additive optional fields are allowed** with a
+   D-entry (existing projects load unchanged, schemaVersion stays). Removing
+   or renaming fields breaks existing data and requires migration.
 
 ## 2. Glossary
 - Shelter type: reusable template (rehavam, migunit, ...). Carries m²/person,

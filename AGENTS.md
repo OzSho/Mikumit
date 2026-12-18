@@ -17,6 +17,8 @@
 - Do not implement anything listed under "Out of scope".
 - Do not hard-block overcapacity. Warning only.
 - Do not guess. If SPEC is ambiguous, stop and ask a numbered question.
+- Where SPEC.md and DECISIONS.md conflict, DECISIONS.md wins.
+  SPEC is the v1 baseline; DECISIONS captures M9+ deltas.
 
 ## Work loop
 1. **Plan first.** No code until the plan is approved.
