@@ -54,10 +54,7 @@ ${bodyHtml}
 
 export function renderDefinitionList(items: Array<[label: string, value: string]>): string {
   const entries = items
-    .map(
-      ([label, value]) =>
-        `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`
-    )
+    .map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`)
     .join('')
   return `<dl class="report-dl">${entries}</dl>`
 }
@@ -78,9 +75,7 @@ export function renderReportTable(options: ReportTableOptions): string {
     .join('')
   const body = options.rows
     .map((row) => {
-      const cells = row
-        .map((cell) => `<td dir="auto">${escapeHtml(cell)}</td>`)
-        .join('')
+      const cells = row.map((cell) => `<td dir="auto">${escapeHtml(cell)}</td>`).join('')
       return `<tr>${cells}</tr>`
     })
     .join('\n')

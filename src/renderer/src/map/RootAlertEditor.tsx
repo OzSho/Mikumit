@@ -38,9 +38,9 @@ export function RootAlertEditor({
     if (!valid) return
     if (parsed !== storedValue) {
       const nodeId = node.id
-      useProjectStore.getState().replaceProject((project) =>
-        applyRootAlertCascade(project, nodeId, parsed)
-      )
+      useProjectStore
+        .getState()
+        .replaceProject((project) => applyRootAlertCascade(project, nodeId, parsed))
     }
     setEditing(null)
   }

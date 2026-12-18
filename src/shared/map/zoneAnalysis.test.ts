@@ -62,10 +62,7 @@ describe('zoneMetricsForNode', () => {
     const project = createEmptyProject()
     project.coverageZones = [zone]
     project.groups = [group('g1', 'node-1', 10), group('g2', 'node-2', 20)]
-    project.shelters = [
-      shelter('s1', 'node-1', 10),
-      shelter('s2', 'node-2', 10)
-    ]
+    project.shelters = [shelter('s1', 'node-1', 10), shelter('s2', 'node-2', 10)]
     project.assignments = [
       assignment('g1', 's1', 10),
       assignment('g1', 's2', 10),

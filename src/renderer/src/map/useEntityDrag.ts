@@ -23,6 +23,12 @@ interface DragSession {
   moved: boolean
 }
 
+interface DragState {
+  entityId: ID
+  dragging: boolean
+  dragPosition: Point2D | null
+}
+
 export function useEntityDrag({
   entityId,
   position,
@@ -30,16 +36,22 @@ export function useEntityDrag({
   scale,
   onCommit
 }: EntityDragOptions): EntityDragState {
-  const [dragging, setDragging] = useState(false)
-  const [dragPosition, setDragPosition] = useState<Point2D | null>(null)
+  const [dragState, setDragState] = useState<DragState>({
+    entityId,
+    dragging: false,
+    dragPosition: null
+  })
+  const dragging = dragState.entityId === entityId && dragState.dragging
+  const dragPosition = dragState.entityId === entityId ? dragState.dragPosition : null
   const sessionRef = useRef<DragSession | null>(null)
   const onCommitRef = useRef(onCommit)
-  onCommitRef.current = onCommit
+
+  useEffect(() => {
+    onCommitRef.current = onCommit
+  }, [onCommit])
 
   useEffect(() => {
     sessionRef.current = null
-    setDragging(false)
-    setDragPosition(null)
   }, [entityId])
 
   useEffect(() => {
@@ -54,20 +66,18 @@ export function useEntityDrag({
       const next = { x: session.origin.x + dx, y: session.origin.y + dy }
       session.current = next
       session.moved = true
-      setDragPosition(next)
+      setDragState({ entityId, dragging: true, dragPosition: next })
     }
 
     const cancel = (): void => {
       sessionRef.current = null
-      setDragging(false)
-      setDragPosition(null)
+      setDragState({ entityId, dragging: false, dragPosition: null })
     }
 
     const handleUp = (): void => {
       const session = sessionRef.current
       sessionRef.current = null
-      setDragging(false)
-      setDragPosition(null)
+      setDragState({ entityId, dragging: false, dragPosition: null })
       if (session !== null && session.moved) {
         onCommitRef.current(session.current)
       }
@@ -89,7 +99,7 @@ export function useEntityDrag({
       window.removeEventListener('pointercancel', cancel)
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [dragging, scale])
+  }, [dragging, scale, entityId])
 
   const handlePointerDown = (event: ReactPointerEvent<Element>): void => {
     if (!enabled || event.button !== 0 || !Number.isFinite(scale) || scale <= 0) return
@@ -103,8 +113,7 @@ export function useEntityDrag({
       current: origin,
       moved: false
     }
-    setDragPosition(origin)
-    setDragging(true)
+    setDragState({ entityId, dragging: true, dragPosition: origin })
   }
 
   return { dragging, dragPosition, handlePointerDown }

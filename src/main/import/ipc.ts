@@ -1,7 +1,11 @@
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, isAbsolute, join } from 'node:path'
 import { dialog, ipcMain, BrowserWindow } from 'electron'
-import type { BrowserWindow as BrowserWindowType, MessageBoxOptions, OpenDialogOptions } from 'electron'
+import type {
+  BrowserWindow as BrowserWindowType,
+  MessageBoxOptions,
+  OpenDialogOptions
+} from 'electron'
 import type { RepositoryAdapter } from '../../shared/data/adapter'
 import { DATA_FILE_NAME } from '../../shared/data/dataFileName'
 import { isImageExtension, mapsDirForDataFile } from '../../shared/data/imagePath'
@@ -17,9 +21,7 @@ import type {
 
 export type ImportIpcAdapter = Pick<RepositoryAdapter, 'getLocation'>
 
-const JSON_FILTERS: OpenDialogOptions['filters'] = [
-  { name: 'קבצי JSON', extensions: ['json'] }
-]
+const JSON_FILTERS: OpenDialogOptions['filters'] = [{ name: 'קבצי JSON', extensions: ['json'] }]
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

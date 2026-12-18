@@ -29,10 +29,7 @@ export function ZoneDetailPanel({
   const appMode = useMapStore((state) => state.appMode)
   const isEdit = appMode === 'edit'
   const metrics = zoneMetricsForNode(zone, project)
-  const uncoveredGroups = filterUncoveredGroupsInZone(
-    collectUncoveredGroups(project),
-    zone
-  )
+  const uncoveredGroups = filterUncoveredGroupsInZone(collectUncoveredGroups(project), zone)
 
   const handleRename = (name: string): void => {
     useProjectStore.getState().replaceProject((current) => {
@@ -97,11 +94,7 @@ export function ZoneDetailPanel({
       </section>
 
       <div className="detail-actions">
-        <button
-          type="button"
-          className="map-button"
-          onClick={() => onOpenReport('zone', zone.id)}
-        >
+        <button type="button" className="map-button" onClick={() => onOpenReport('zone', zone.id)}>
           {he.reports.button}
         </button>
         {isEdit ? (

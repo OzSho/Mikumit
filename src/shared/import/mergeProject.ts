@@ -143,10 +143,7 @@ function resolveMergedActiveNodeId(
   localActiveId: ID | null,
   mergedNodes: readonly MapNode[]
 ): ID | null {
-  if (
-    localActiveId !== null &&
-    mergedNodes.some((node) => node.id === localActiveId)
-  ) {
+  if (localActiveId !== null && mergedNodes.some((node) => node.id === localActiveId)) {
     return localActiveId
   }
   return rootIdFor(mergedNodes)

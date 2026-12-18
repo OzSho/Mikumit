@@ -30,9 +30,7 @@ export interface StackPopoverState {
 }
 
 export type SelectedEntity =
-  | { kind: 'shelter'; id: ID }
-  | { kind: 'group'; id: ID }
-  | { kind: 'zone'; id: ID }
+  { kind: 'shelter'; id: ID } | { kind: 'group'; id: ID } | { kind: 'zone'; id: ID }
 
 export interface MapStoreState {
   activeNodeId: ID | null

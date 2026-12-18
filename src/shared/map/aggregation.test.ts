@@ -43,16 +43,16 @@ const nodes: MapNode[] = [root, area, building, detail, area2]
 describe('isCalibratedMapNode', () => {
   it('accepts positive finite pixelsPerMeter', () => {
     expect(isCalibratedMapNode(node('a', null, 0))).toBe(true)
-    expect(
-      isCalibratedMapNode(node('b', null, 0, { calibration: { pixelsPerMeter: 0.01 } }))
-    ).toBe(true)
+    expect(isCalibratedMapNode(node('b', null, 0, { calibration: { pixelsPerMeter: 0.01 } }))).toBe(
+      true
+    )
   })
 
   it('rejects non-positive or non-finite pixelsPerMeter', () => {
     for (const pixelsPerMeter of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(
-        isCalibratedMapNode(node('c', null, 0, { calibration: { pixelsPerMeter } }))
-      ).toBe(false)
+      expect(isCalibratedMapNode(node('c', null, 0, { calibration: { pixelsPerMeter } }))).toBe(
+        false
+      )
     }
   })
 })

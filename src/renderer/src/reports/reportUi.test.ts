@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyProject } from '../../../shared/data/createEmptyProject'
-import type { CoverageZone, Group, ProjectData, Shelter, ShelterType } from '../../../shared/domain/types'
+import type {
+  CoverageZone,
+  Group,
+  ProjectData,
+  Shelter,
+  ShelterType
+} from '../../../shared/domain/types'
 import { he } from '../i18n/he'
 import {
   buildReport,
@@ -115,9 +121,7 @@ describe('buildReport', () => {
     expect(situation.html).toContain('דוח מצב')
     expect(situation.filenameBase).toBe('situation-מפה-בדיקה-2026-06-16')
     expect(buildReport(project, { reportType: 'situation' })).toBeNull()
-    expect(
-      buildReport(project, { reportType: 'situation', entityId: 'missing' })
-    ).toBeNull()
+    expect(buildReport(project, { reportType: 'situation', entityId: 'missing' })).toBeNull()
   })
 
   it('builds project report with JSON-only and bare ProjectData json', () => {
@@ -142,21 +146,17 @@ describe('buildReport', () => {
 
 describe('filenames and snackbar messages', () => {
   it('appends extensions', () => {
-    expect(suggestedExportName('shelter-x-2026-06-16', 'pdf')).toBe(
-      'shelter-x-2026-06-16.pdf'
-    )
-    expect(suggestedExportName('project-x-2026-06-16', 'json')).toBe(
-      'project-x-2026-06-16.json'
-    )
+    expect(suggestedExportName('shelter-x-2026-06-16', 'pdf')).toBe('shelter-x-2026-06-16.pdf')
+    expect(suggestedExportName('project-x-2026-06-16', 'json')).toBe('project-x-2026-06-16.json')
   })
 
   it('formats success with the saved filename and fallback without path', () => {
     expect(
       formatSavedSnackbar({ saved: true, path: '/tmp/out/shelter-x.pdf', bytesWritten: 10 })
     ).toBe(`${he.reports.savedSuccess}: shelter-x.pdf`)
-    expect(
-      formatSavedSnackbar({ saved: true, path: 'C:\\Users\\me\\group-g.json' })
-    ).toBe(`${he.reports.savedSuccess}: group-g.json`)
+    expect(formatSavedSnackbar({ saved: true, path: 'C:\\Users\\me\\group-g.json' })).toBe(
+      `${he.reports.savedSuccess}: group-g.json`
+    )
     expect(formatSavedSnackbar({ saved: true })).toBe(he.reports.savedSimple)
   })
 
@@ -176,9 +176,7 @@ describe('filenames and snackbar messages', () => {
       severity: 'success',
       message: he.reports.exportFolderSuccess.replace('{path}', '/tmp/export')
     })
-    expect(
-      formatExportProjectFolderSnackbar({ saved: false, error: 'disk full' })
-    ).toEqual({
+    expect(formatExportProjectFolderSnackbar({ saved: false, error: 'disk full' })).toEqual({
       severity: 'error',
       message: he.reports.exportFolderError.replace('{message}', 'disk full')
     })

@@ -29,9 +29,7 @@ function makeNode(
     depth,
     image: { src: SRC, widthPx: 100, heightPx: 100 },
     calibration: { pixelsPerMeter: options.pixelsPerMeter ?? 10 },
-    ...(options.anchorOnParent !== undefined
-      ? { anchorOnParent: options.anchorOnParent }
-      : {})
+    ...(options.anchorOnParent !== undefined ? { anchorOnParent: options.anchorOnParent } : {})
   }
 }
 
@@ -294,9 +292,7 @@ describe('buildSituationReportHtml / bundle', () => {
     const project = fixture()
     const bundle = buildSituationReport(project, 'uncal', new Date(2026, 5, 16, 10, 0, 0))
     expect(bundle.json.nodeCalibrated).toBe(false)
-    expect(bundle.html).toContain(
-      'המפה הנוכחית אינה מכוילת — מיקומים בקובץ זה אינם במטרים'
-    )
+    expect(bundle.html).toContain('המפה הנוכחית אינה מכוילת — מיקומים בקובץ זה אינם במטרים')
   })
 
   it('renders empty states for an empty node', () => {

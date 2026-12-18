@@ -33,12 +33,12 @@ describe('formatReportTimeWindow', () => {
     expect(
       formatReportTimeWindow({ startMinute: 480, endMinute: 840, days: [0, 1, 2, 3, 4] })
     ).toBe('א-ה \u206608:00–14:00\u2069')
-    expect(
-      formatReportTimeWindow({ startMinute: 480, endMinute: 840, days: [0, 2, 4] })
-    ).toBe('א,ג,ה \u206608:00–14:00\u2069')
-    expect(
-      formatReportTimeWindow({ startMinute: 480, endMinute: 840, days: [6] })
-    ).toBe('ש \u206608:00–14:00\u2069')
+    expect(formatReportTimeWindow({ startMinute: 480, endMinute: 840, days: [0, 2, 4] })).toBe(
+      'א,ג,ה \u206608:00–14:00\u2069'
+    )
+    expect(formatReportTimeWindow({ startMinute: 480, endMinute: 840, days: [6] })).toBe(
+      'ש \u206608:00–14:00\u2069'
+    )
   })
 
   it('renders out-of-range values defensively as an em dash', () => {

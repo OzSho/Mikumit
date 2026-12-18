@@ -9,20 +9,13 @@ import { isDescendantOrSelf, positionForAggregation } from './aggregation'
  * node is absent (legacy fixtures with no mapNodes), falls back to same-node
  * entities unchanged.
  */
-export function zoneMetricsForNode(
-  zone: CoverageZone,
-  project: ProjectData
-): ZoneMetrics {
+export function zoneMetricsForNode(zone: CoverageZone, project: ProjectData): ZoneMetrics {
   const nodes = project.mapNodes
   const targetExists = nodes.some((node) => node.id === zone.mapNodeId)
 
   if (!targetExists) {
-    const groups = project.groups.filter(
-      (group) => group.location.mapNodeId === zone.mapNodeId
-    )
-    const shelters = project.shelters.filter(
-      (shelter) => shelter.mapNodeId === zone.mapNodeId
-    )
+    const groups = project.groups.filter((group) => group.location.mapNodeId === zone.mapNodeId)
+    const shelters = project.shelters.filter((shelter) => shelter.mapNodeId === zone.mapNodeId)
     return zoneMetrics(zone, groups, shelters, project.assignments)
   }
 

@@ -6,10 +6,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   if (element === null) return false
   const tag = element.tagName
   return (
-    tag === 'INPUT' ||
-    tag === 'TEXTAREA' ||
-    tag === 'SELECT' ||
-    element.isContentEditable === true
+    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || element.isContentEditable === true
   )
 }
 

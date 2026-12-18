@@ -1,11 +1,7 @@
 import type { TimeWindow } from '../domain/types'
 
 export type TimeWindowValidationError =
-  | 'noWindows'
-  | 'invalidMinute'
-  | 'emptyDays'
-  | 'duplicateDays'
-  | 'invalidDay'
+  'noWindows' | 'invalidMinute' | 'emptyDays' | 'duplicateDays' | 'invalidDay'
 
 export interface DaysValidation {
   valid: boolean

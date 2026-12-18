@@ -2,18 +2,10 @@ import type { ID, MapNode, Point2D } from '../domain/types'
 
 export function isCalibratedMapNode(node: MapNode): boolean {
   const pixelsPerMeter = node.calibration?.pixelsPerMeter
-  return (
-    typeof pixelsPerMeter === 'number' &&
-    Number.isFinite(pixelsPerMeter) &&
-    pixelsPerMeter > 0
-  )
+  return typeof pixelsPerMeter === 'number' && Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
 }
 
-export function isDescendantOrSelf(
-  nodeId: ID,
-  ancestorId: ID,
-  nodes: readonly MapNode[]
-): boolean {
+export function isDescendantOrSelf(nodeId: ID, ancestorId: ID, nodes: readonly MapNode[]): boolean {
   const byId = new Map<ID, MapNode>(nodes.map((node) => [node.id, node]))
   const start = byId.get(nodeId)
   if (start === undefined) return false
@@ -51,10 +43,7 @@ export function positionInFrame(
     const node = byId.get(current)
     if (node === undefined || node.parentId === null) return null
     if (node.anchorOnParent === undefined) return null
-    if (
-      !Number.isFinite(node.anchorOnParent.x) ||
-      !Number.isFinite(node.anchorOnParent.y)
-    ) {
+    if (!Number.isFinite(node.anchorOnParent.x) || !Number.isFinite(node.anchorOnParent.y)) {
       return null
     }
 

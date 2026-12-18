@@ -24,9 +24,7 @@ function visibleInNodeSubtree(
 ): boolean {
   if (targetNodeId === null) return false
   if (!isDescendantOrSelf(entityNodeId, targetNodeId, nodes)) return false
-  return (
-    positionForAggregation({ x: 0, y: 0 }, entityNodeId, targetNodeId, nodes) !== null
-  )
+  return positionForAggregation({ x: 0, y: 0 }, entityNodeId, targetNodeId, nodes) !== null
 }
 
 export function normalizeSearchQuery(query: string): string {

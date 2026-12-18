@@ -10,7 +10,11 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Typography from '@mui/material/Typography'
-import { computeImageCopyPlan, listMissingImages, mapFilesToSrcSet } from '../../../shared/import/importImages'
+import {
+  computeImageCopyPlan,
+  listMissingImages,
+  mapFilesToSrcSet
+} from '../../../shared/import/importImages'
 import { planMerge } from '../../../shared/import/mergeProject'
 import type { ProjectData } from '../../../shared/domain/types'
 import { he } from '../i18n/he'
@@ -75,10 +79,7 @@ export function ImportPreviewDialog({
   }, [])
 
   const mergePlan = useMemo(
-    () =>
-      mode === 'merge' && localProject !== null
-        ? planMerge(localProject, source.data)
-        : null,
+    () => (mode === 'merge' && localProject !== null ? planMerge(localProject, source.data) : null),
     [mode, localProject, source.data]
   )
 
@@ -114,19 +115,13 @@ export function ImportPreviewDialog({
     try {
       let finalMapsFiles: string[] = localMaps.mapsFiles
       if (source.kind === 'folder') {
-        const copyPlan = computeImageCopyPlan(
-          source.mapsFiles ?? [],
-          localMaps.mapsFiles,
-          mode
-        )
+        const copyPlan = computeImageCopyPlan(source.mapsFiles ?? [], localMaps.mapsFiles, mode)
         const copyResult = await window.shelterApi.applyImportImages({
           folderPath: source.path,
           copyPlan
         })
         if (copyResult.errors.length > 0) {
-          setApplyError(
-            he.import.copyErrors.replace('{message}', copyResult.errors.join('; '))
-          )
+          setApplyError(he.import.copyErrors.replace('{message}', copyResult.errors.join('; ')))
           setBusy(false)
           return
         }
@@ -172,20 +167,12 @@ export function ImportPreviewDialog({
   }
 
   return (
-    <Dialog
-      open
-      onClose={handleClose}
-      fullWidth
-      maxWidth="md"
-      aria-label={he.import.previewTitle}
-    >
+    <Dialog open onClose={handleClose} fullWidth maxWidth="md" aria-label={he.import.previewTitle}>
       <DialogTitle>{he.import.previewTitle}</DialogTitle>
       <DialogContent dividers>
         <div className="import-preview-section">
           <Typography variant="subtitle2">{he.import.sourceLabel}</Typography>
-          <div>
-            {source.kind === 'file' ? he.import.sourceFile : he.import.sourceFolder}
-          </div>
+          <div>{source.kind === 'file' ? he.import.sourceFile : he.import.sourceFolder}</div>
           <div className="import-preview-path" dir="ltr">
             {source.path}
           </div>
@@ -195,29 +182,20 @@ export function ImportPreviewDialog({
           <Typography variant="subtitle2">{he.import.incomingProject}</Typography>
           <div>{he.import.metaName.replace('{name}', source.data.meta.name)}</div>
           <div>
-            {he.import.schemaVersion.replace(
-              '{version}',
-              String(source.data.schemaVersion)
-            )}
+            {he.import.schemaVersion.replace('{version}', String(source.data.schemaVersion))}
           </div>
           <div>{formatPreviewCounts(source.data)}</div>
         </div>
 
         {source.kind === 'folder' ? (
           <div className="import-preview-section">
-            {he.import.mapsIncluded.replace(
-              '{count}',
-              String(source.mapsFiles?.length ?? 0)
-            )}
+            {he.import.mapsIncluded.replace('{count}', String(source.mapsFiles?.length ?? 0))}
           </div>
         ) : null}
 
         {source.kind === 'file' && missingIncomingImages.length > 0 ? (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            {he.import.missingImagesBanner.replace(
-              '{count}',
-              String(missingIncomingImages.length)
-            )}
+            {he.import.missingImagesBanner.replace('{count}', String(missingIncomingImages.length))}
           </Alert>
         ) : null}
 
@@ -276,10 +254,7 @@ export function ImportPreviewDialog({
                       {item.incomingLabel !== undefined ? (
                         <span>
                           {' · '}
-                          {he.import.conflictIncoming.replace(
-                            '{label}',
-                            item.incomingLabel
-                          )}
+                          {he.import.conflictIncoming.replace('{label}', item.incomingLabel)}
                         </span>
                       ) : null}
                     </li>

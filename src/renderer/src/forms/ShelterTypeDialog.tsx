@@ -28,10 +28,7 @@ interface TypeFormValues {
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
 
-function initialValuesFor(
-  type: ShelterType | null,
-  project: ProjectData
-): TypeFormValues {
+function initialValuesFor(type: ShelterType | null, project: ProjectData): TypeFormValues {
   if (type === null) {
     return {
       name: '',
@@ -59,8 +56,7 @@ function initialValuesFor(
   return {
     name: type.name,
     m2PerPerson: formatDecimal(type.m2PerPerson, 3),
-    defaultAreaM2:
-      type.defaultAreaM2 !== undefined ? formatDecimal(type.defaultAreaM2, 3) : '',
+    defaultAreaM2: type.defaultAreaM2 !== undefined ? formatDecimal(type.defaultAreaM2, 3) : '',
     widthM: '',
     heightM: '',
     color: type.color
@@ -157,9 +153,7 @@ export function ShelterTypeDialog({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>
-        {type === null ? he.forms.type.titleAdd : he.forms.type.titleEdit}
-      </DialogTitle>
+      <DialogTitle>{type === null ? he.forms.type.titleAdd : he.forms.type.titleEdit}</DialogTitle>
       <DialogContent>
         <div className="form-grid">
           <TextField

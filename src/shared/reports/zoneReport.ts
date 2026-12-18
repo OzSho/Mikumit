@@ -113,9 +113,7 @@ export function buildZoneReportJson(
   const uncoveredGroups = sortUncoveredRows(
     unionRows
       .map((row) => buildUncoveredRow(row, assignmentsByGroup))
-      .filter(
-        (row) => row.uncoveredHeadcount > 0 || row.temporalUncoveredHeadcount > 0
-      )
+      .filter((row) => row.uncoveredHeadcount > 0 || row.temporalUncoveredHeadcount > 0)
   )
 
   return {
@@ -128,10 +126,7 @@ export function buildZoneReportJson(
   }
 }
 
-export function buildZoneReportHtml(
-  project: ProjectData,
-  report: ZoneReportJson
-): string {
+export function buildZoneReportHtml(project: ProjectData, report: ZoneReportJson): string {
   const details = renderSection(
     reportStrings.sections.zoneDetails,
     renderDefinitionList([[reportStrings.fields.zoneName, report.zone.name]])
@@ -142,10 +137,7 @@ export function buildZoneReportHtml(
     renderDefinitionList([
       [reportStrings.fields.demand, String(report.metrics.demandPeople)],
       [reportStrings.fields.covered, String(report.metrics.coveredPeople)],
-      [
-        reportStrings.fields.coveragePercent,
-        formatReportPercent(report.metrics.coveragePercent)
-      ]
+      [reportStrings.fields.coveragePercent, formatReportPercent(report.metrics.coveragePercent)]
     ])
   )
 

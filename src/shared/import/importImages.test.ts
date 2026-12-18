@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyProject } from '../data/createEmptyProject'
 import type { MapNode, ProjectData } from '../domain/types'
-import {
-  computeImageCopyPlan,
-  listMissingImages,
-  mapFilesToSrcSet
-} from './importImages'
+import { computeImageCopyPlan, listMissingImages, mapFilesToSrcSet } from './importImages'
 
 const UUID_1 = '123e4567-e89b-12d3-a456-426614174001'
 const UUID_2 = '123e4567-e89b-12d3-a456-426614174002'
@@ -98,7 +94,9 @@ describe('computeImageCopyPlan', () => {
   })
 
   it('deduplicates and preserves order', () => {
-    expect(computeImageCopyPlan(['b.png', 'a.png', 'b.png'], ['c.png', 'c.png'], 'replace')).toEqual({
+    expect(
+      computeImageCopyPlan(['b.png', 'a.png', 'b.png'], ['c.png', 'c.png'], 'replace')
+    ).toEqual({
       toCopy: ['b.png', 'a.png'],
       toDelete: ['c.png']
     })

@@ -42,20 +42,12 @@ describe('localDateStamp', () => {
 describe('reportFilenameBase / withReportExtension', () => {
   it('builds kind-slug-date bases with the requested extension', () => {
     const date = new Date(2026, 5, 16, 10, 0, 0)
-    expect(reportFilenameBase('shelter', 'מקלט רווח', date)).toBe(
-      'shelter-מקלט-רווח-2026-06-16'
-    )
+    expect(reportFilenameBase('shelter', 'מקלט רווח', date)).toBe('shelter-מקלט-רווח-2026-06-16')
     expect(reportFilenameBase('project', 'הפרויקט שלי', date)).toBe(
       'project-הפרויקט-שלי-2026-06-16'
     )
-    expect(reportFilenameBase('situation', 'מפת שורש', date)).toBe(
-      'situation-מפת-שורש-2026-06-16'
-    )
-    expect(withReportExtension('shelter-x-2026-06-16', 'pdf')).toBe(
-      'shelter-x-2026-06-16.pdf'
-    )
-    expect(withReportExtension('project-x-2026-06-16', 'json')).toBe(
-      'project-x-2026-06-16.json'
-    )
+    expect(reportFilenameBase('situation', 'מפת שורש', date)).toBe('situation-מפת-שורש-2026-06-16')
+    expect(withReportExtension('shelter-x-2026-06-16', 'pdf')).toBe('shelter-x-2026-06-16.pdf')
+    expect(withReportExtension('project-x-2026-06-16', 'json')).toBe('project-x-2026-06-16.json')
   })
 })

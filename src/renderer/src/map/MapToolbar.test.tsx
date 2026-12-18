@@ -7,7 +7,10 @@ const mode = vi.hoisted(() => ({ value: 'edit' as 'edit' | 'use' }))
 vi.mock('../stores/mapStore', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../stores/mapStore')>()
   const useMapStore = (
-    selector: (state: { appMode: 'edit' | 'use'; setAppMode: (mode: 'edit' | 'use') => void }) => unknown
+    selector: (state: {
+      appMode: 'edit' | 'use'
+      setAppMode: (mode: 'edit' | 'use') => void
+    }) => unknown
   ): unknown => selector({ appMode: mode.value, setAppMode: () => {} })
   return {
     ...actual,
@@ -33,12 +36,7 @@ const node: MapNode = {
 
 function renderToolbar(): string {
   return renderToStaticMarkup(
-    <MapToolbar
-      node={node}
-      tool={{ kind: 'pan' }}
-      onSelectTool={() => {}}
-      onFit={() => {}}
-    />
+    <MapToolbar node={node} tool={{ kind: 'pan' }} onSelectTool={() => {}} onFit={() => {}} />
   )
 }
 

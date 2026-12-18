@@ -68,8 +68,7 @@ export function formatReportTimeWindow(window: TimeWindow): string {
     timePart = `${LTR_ISOLATE}${formatMinute(window.startMinute)}–${formatMinute(window.endMinute)}${POP_DIRECTIONAL_ISOLATE}${reportStrings.time.wrapSuffix}`
   }
 
-  const dayPart =
-    window.days === undefined ? '' : formatDays(window.days)
+  const dayPart = window.days === undefined ? '' : formatDays(window.days)
   return dayPart.length > 0 ? `${dayPart} ${timePart}` : timePart
 }
 
@@ -97,11 +96,7 @@ export function formatReportDate(isoDate: ISODate | undefined): string {
   const month = Number(match[2])
   const day = Number(match[3])
   const date = new Date(year, month - 1, day)
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return reportStrings.unknown.notSet
   }
   return heDateFormatter.format(date)

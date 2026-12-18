@@ -16,10 +16,7 @@ export interface GroupDetailPanelProps {
   onOpenReport: (reportType: ReportType, entityId: string) => void
 }
 
-function shelterLabel(
-  project: ProjectData,
-  shelterId: string
-): string | null {
+function shelterLabel(project: ProjectData, shelterId: string): string | null {
   const shelter = project.shelters.find((candidate) => candidate.id === shelterId)
   if (shelter === undefined) return null
   if (shelter.label !== undefined && shelter.label.trim() !== '') return shelter.label
@@ -44,8 +41,7 @@ export function GroupDetailPanel({
   const { peakPeople, peakAtMinute } = peakConcurrency(groupAssignments)
   const remainder = Math.max(0, group.headcount - peakPeople)
   const sumAssigned = groupAssignments.reduce((total, assignment) => {
-    const count =
-      Number.isFinite(assignment.count) && assignment.count > 0 ? assignment.count : 0
+    const count = Number.isFinite(assignment.count) && assignment.count > 0 ? assignment.count : 0
     return total + count
   }, 0)
   const node = project.mapNodes.find((candidate) => candidate.id === group.location.mapNodeId)
@@ -56,9 +52,7 @@ export function GroupDetailPanel({
       return {
         ...current,
         groups: current.groups.filter((candidate) => candidate.id !== group.id),
-        assignments: current.assignments.filter(
-          (assignment) => assignment.groupId !== group.id
-        )
+        assignments: current.assignments.filter((assignment) => assignment.groupId !== group.id)
       }
     })
     const mapState = useMapStore.getState()
@@ -75,9 +69,7 @@ export function GroupDetailPanel({
       }
       return {
         ...current,
-        assignments: current.assignments.filter(
-          (assignment) => assignment.id !== assignmentId
-        )
+        assignments: current.assignments.filter((assignment) => assignment.id !== assignmentId)
       }
     })
   }
@@ -124,9 +116,7 @@ export function GroupDetailPanel({
             <button
               type="button"
               className="map-button"
-              onClick={() =>
-                setAssignmentDialog({ mode: 'group', groupId: group.id })
-              }
+              onClick={() => setAssignmentDialog({ mode: 'group', groupId: group.id })}
             >
               {he.assignment.add}
             </button>
@@ -240,10 +230,7 @@ export function GroupDetailPanel({
         open={deleteOpen}
         title={he.groupDetail.deleteTitle}
         body={he.groupDetail.deleteBody}
-        detail={he.groupDetail.deleteCount.replace(
-          '{count}',
-          String(groupAssignments.length)
-        )}
+        detail={he.groupDetail.deleteCount.replace('{count}', String(groupAssignments.length))}
         confirmLabel={he.details.confirmDelete}
         cancelLabel={he.details.cancel}
         destructive

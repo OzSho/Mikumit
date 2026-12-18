@@ -32,8 +32,7 @@ describe('renderReportDocument', () => {
 
 describe('renderSection / renderDefinitionList', () => {
   it('escapes section titles and definition labels/values', () => {
-    const html =
-      renderSection('כותרת <x>', renderDefinitionList([['תווית &', 'ערך "מצוטט"']]))
+    const html = renderSection('כותרת <x>', renderDefinitionList([['תווית &', 'ערך "מצוטט"']]))
     expect(html).toContain('כותרת &lt;x&gt;')
     expect(html).toContain('תווית &amp;')
     expect(html).toContain('ערך &quot;מצוטט&quot;')

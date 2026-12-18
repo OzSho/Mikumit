@@ -2,8 +2,7 @@ import { isValidImageSrc } from '../data/imagePath'
 import { SCHEMA_VERSION, type ProjectData } from '../domain/types'
 
 export type ImportValidationResult =
-  | { ok: true; data: ProjectData }
-  | { ok: false; errors: string[] }
+  { ok: true; data: ProjectData } | { ok: false; errors: string[] }
 
 const ENTITY_ARRAY_FIELDS = [
   'shelterTypes',
@@ -21,11 +20,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function validateEntityArray(
-  field: EntityArrayField,
-  items: unknown[],
-  errors: string[]
-): void {
+function validateEntityArray(field: EntityArrayField, items: unknown[], errors: string[]): void {
   const seenIds = new Set<string>()
 
   for (let index = 0; index < items.length; index += 1) {

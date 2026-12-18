@@ -31,11 +31,7 @@ export function localDateStamp(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
-export function reportFilenameBase(
-  kind: ReportFilenameKind,
-  name: string,
-  date: Date
-): string {
+export function reportFilenameBase(kind: ReportFilenameKind, name: string, date: Date): string {
   return `${kind}-${slugForFilename(name)}-${localDateStamp(date)}`
 }
 

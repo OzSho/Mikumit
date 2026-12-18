@@ -1,17 +1,12 @@
 import { DATA_FILE_NAME } from '../../../shared/data/dataFileName'
-import {
-  listMissingImages,
-  mapFilesToSrcSet
-} from '../../../shared/import/importImages'
+import { listMissingImages, mapFilesToSrcSet } from '../../../shared/import/importImages'
 import type { EntityKind, MergeConflict } from '../../../shared/import/mergeProject'
 import { rootOf } from '../../../shared/map/treePaths'
 import type { ProjectData } from '../../../shared/domain/types'
 import { validateImportShape } from '../../../shared/import/validateProjectData'
 import { he } from '../i18n/he'
 
-export type ImportParseResult =
-  | { ok: true; data: ProjectData }
-  | { ok: false; errors: string[] }
+export type ImportParseResult = { ok: true; data: ProjectData } | { ok: false; errors: string[] }
 
 export interface ImportSource {
   kind: 'file' | 'folder'
@@ -34,8 +29,7 @@ export interface FolderListingLike {
 }
 
 export type FolderImportResult =
-  | { ok: true; data: ProjectData; mapsFiles: string[] }
-  | { ok: false; errors: string[] }
+  { ok: true; data: ProjectData; mapsFiles: string[] } | { ok: false; errors: string[] }
 
 export interface ConflictGroup {
   kind: EntityKind
@@ -148,14 +142,10 @@ export function formatImportSnackbar(summary: ImportApplySummary): string {
 
   const extras: string[] = []
   if (summary.skippedConflictCount > 0) {
-    extras.push(
-      he.import.skippedConflicts.replace('{count}', String(summary.skippedConflictCount))
-    )
+    extras.push(he.import.skippedConflicts.replace('{count}', String(summary.skippedConflictCount)))
   }
   if (summary.missingImageCount > 0) {
-    extras.push(
-      he.import.missingImagesShort.replace('{count}', String(summary.missingImageCount))
-    )
+    extras.push(he.import.missingImagesShort.replace('{count}', String(summary.missingImageCount)))
   }
 
   return extras.length > 0 ? `${base} · ${extras.join(', ')}` : base
@@ -199,10 +189,7 @@ function fallbackRootId(data: ProjectData): string | null {
 
 export function prepareReplaceProject(incoming: ProjectData): ProjectData {
   const active = incoming.activeMapNodeId
-  if (
-    active !== null &&
-    incoming.mapNodes.some((node) => node.id === active)
-  ) {
+  if (active !== null && incoming.mapNodes.some((node) => node.id === active)) {
     return incoming
   }
   const rootId = fallbackRootId(incoming)

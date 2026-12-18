@@ -21,18 +21,17 @@ import {
   formatShelterWarning
 } from '../panels/format'
 import { useProjectStore } from '../stores/projectStore'
+import { TimeWindowEditor } from './TimeWindowEditor'
 import {
-  TimeWindowEditor,
   createDefaultWindowDraft,
   draftWindowFromPersisted,
   draftsToWindows,
   type WindowDraft
-} from './TimeWindowEditor'
+} from './timeWindowDraft'
 import { isPositiveInteger, parseFiniteNumber } from './validation'
 
 export type AssignmentDialogTarget =
-  | { mode: 'group'; groupId: ID; assignment?: Assignment }
-  | { mode: 'shelter'; shelterId: ID }
+  { mode: 'group'; groupId: ID; assignment?: Assignment } | { mode: 'shelter'; shelterId: ID }
 
 export interface AssignmentDialogProps {
   open: boolean
@@ -46,12 +45,9 @@ export function AssignmentDialog({
   onClose
 }: AssignmentDialogProps): React.JSX.Element | null {
   const project = useProjectStore((state) => state.project)
-  const existingAssignment =
-    target.mode === 'group' ? target.assignment : undefined
+  const existingAssignment = target.mode === 'group' ? target.assignment : undefined
 
-  const [groupId, setGroupId] = useState(() =>
-    target.mode === 'group' ? target.groupId : ''
-  )
+  const [groupId, setGroupId] = useState(() => (target.mode === 'group' ? target.groupId : ''))
   const [shelterId, setShelterId] = useState(() => {
     if (target.mode === 'shelter') return target.shelterId
     return existingAssignment?.shelterId ?? ''
@@ -147,9 +143,7 @@ export function AssignmentDialog({
       ? (project.shelterTypes.find((type) => type.id === selectedShelter.typeId) ?? null)
       : null
   const shelterPreview =
-    candidate !== null &&
-    selectedShelter !== null &&
-    selectedShelterType !== null
+    candidate !== null && selectedShelter !== null && selectedShelterType !== null
       ? checkProposedShelterUtilization(
           selectedShelter,
           selectedShelterType,
@@ -318,9 +312,7 @@ export function AssignmentDialog({
 
           <div className="form-full-row">
             <TimeWindowEditor drafts={drafts} onChange={setDrafts} />
-            {windowsError !== undefined ? (
-              <p className="modal-error">{windowsError}</p>
-            ) : null}
+            {windowsError !== undefined ? <p className="modal-error">{windowsError}</p> : null}
           </div>
         </div>
 
@@ -363,10 +355,7 @@ export function AssignmentDialog({
 
         {shelterPreview?.isOverCapacity === true ? (
           <Alert severity="warning" className="form-alert">
-            {formatShelterWarning(
-              shelterPreview.assignedPeakPeople,
-              shelterPreview.capacityPeople
-            )}
+            {formatShelterWarning(shelterPreview.assignedPeakPeople, shelterPreview.capacityPeople)}
           </Alert>
         ) : null}
 

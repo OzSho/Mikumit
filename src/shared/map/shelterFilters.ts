@@ -44,22 +44,12 @@ export function filterShelters(
   return shelters.filter((shelter) => {
     if (
       !isDescendantOrSelf(shelter.mapNodeId, activeNodeId, options.nodes) ||
-      positionForAggregation(
-        { x: 0, y: 0 },
-        shelter.mapNodeId,
-        activeNodeId,
-        options.nodes
-      ) === null
+      positionForAggregation({ x: 0, y: 0 }, shelter.mapNodeId, activeNodeId, options.nodes) ===
+        null
     ) {
       return false
     }
-    if (
-      !shelterMatchesSearch(
-        shelter,
-        options.typesById[shelter.typeId],
-        options.searchQuery
-      )
-    ) {
+    if (!shelterMatchesSearch(shelter, options.typesById[shelter.typeId], options.searchQuery)) {
       return false
     }
     if (!options.full && !options.available) return true

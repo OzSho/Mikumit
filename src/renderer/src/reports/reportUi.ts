@@ -101,10 +101,7 @@ export function buildReport(
   return null
 }
 
-export function suggestedExportName(
-  filenameBase: string,
-  ext: 'pdf' | 'json'
-): string {
+export function suggestedExportName(filenameBase: string, ext: 'pdf' | 'json'): string {
   return withReportExtension(filenameBase, ext)
 }
 

@@ -100,17 +100,11 @@ export function TypeManagerPanel({
                   <strong>{type.name}</strong>
                   <span>
                     {`${formatDecimal(type.m2PerPerson, 3)} ${he.typeManager.m2PerPerson} · ${he.typeManager.defaultArea}: ${
-                      type.defaultAreaM2 !== undefined
-                        ? formatDecimal(type.defaultAreaM2, 3)
-                        : '—'
+                      type.defaultAreaM2 !== undefined ? formatDecimal(type.defaultAreaM2, 3) : '—'
                     } ${he.units.squareMeters}`}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="map-button"
-                  onClick={() => setEditing({ type })}
-                >
+                <button type="button" className="map-button" onClick={() => setEditing({ type })}>
                   {he.typeManager.edit}
                 </button>
                 <button

@@ -71,9 +71,7 @@ export function GroupFormDialog({
   initial
 }: GroupFormDialogProps): React.JSX.Element | null {
   const project = useProjectStore((state) => state.project)
-  const [values, setValues] = useState<GroupFormValues>(() =>
-    resolveInitialValues(group, initial)
-  )
+  const [values, setValues] = useState<GroupFormValues>(() => resolveInitialValues(group, initial))
 
   if (project === null) return null
 
@@ -86,9 +84,7 @@ export function GroupFormDialog({
   const positionY = parseFiniteNumber(values.positionY)
 
   const labelError = values.label.trim() === '' ? he.forms.group.invalidLabel : undefined
-  const headcountError = !isPositiveInteger(headcount)
-    ? he.forms.group.invalidHeadcount
-    : undefined
+  const headcountError = !isPositiveInteger(headcount) ? he.forms.group.invalidHeadcount : undefined
   const positionXError = positionX === null ? he.forms.group.invalidPosition : undefined
   const positionYError = positionY === null ? he.forms.group.invalidPosition : undefined
 
@@ -106,12 +102,7 @@ export function GroupFormDialog({
     !peakBlocked
 
   const handleSave = (): void => {
-    if (
-      !valid ||
-      positionX === null ||
-      positionY === null ||
-      !isPositiveInteger(headcount)
-    ) {
+    if (!valid || positionX === null || positionY === null || !isPositiveInteger(headcount)) {
       return
     }
 

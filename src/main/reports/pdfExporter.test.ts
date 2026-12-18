@@ -2,11 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  exportPdfFile,
-  type HiddenReportWindow,
-  type PdfExporterDeps
-} from './pdfExporter'
+import { exportPdfFile, type HiddenReportWindow, type PdfExporterDeps } from './pdfExporter'
 
 const tempDirs: string[] = []
 
@@ -36,7 +32,15 @@ interface FakeWindowOptions {
   printResult?: Buffer
 }
 
-function makeFakeWindow(options: FakeWindowOptions = {}) {
+interface FakeWindow {
+  win: HiddenReportWindow
+  loadFile: ReturnType<typeof vi.fn>
+  printToPDF: ReturnType<typeof vi.fn>
+  executeJavaScript: ReturnType<typeof vi.fn>
+  isDestroyed: () => boolean
+}
+
+function makeFakeWindow(options: FakeWindowOptions = {}): FakeWindow {
   const listeners = new Map<string, Set<(...args: unknown[]) => void>>()
   let destroyed = false
   const loadFile = vi.fn(async (filePath: string): Promise<void> => {
@@ -143,9 +147,7 @@ describe('exportPdfFile', () => {
 
     expect(loadedPath).toBe(join(tempDir, 'shelter-report-fixed-id.html'))
     expect(loadedHtml).toContain('דוח')
-    expect(fake.executeJavaScript).toHaveBeenCalledWith(
-      'document.fonts.ready.then(() => true)'
-    )
+    expect(fake.executeJavaScript).toHaveBeenCalledWith('document.fonts.ready.then(() => true)')
     expect(fake.printToPDF).toHaveBeenCalledWith({
       printBackground: true,
       preferCSSPageSize: true

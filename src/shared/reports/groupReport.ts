@@ -3,10 +3,7 @@ import { distance } from '../domain/geometry'
 import { peakConcurrency } from '../domain/time'
 import type { ID, ISODateTime, ProjectData, Shelter, ShelterType } from '../domain/types'
 import { reportFilenameBase } from './filenames'
-import {
-  formatReportNumber,
-  formatReportTimeWindows
-} from './format'
+import { formatReportNumber, formatReportTimeWindows } from './format'
 import {
   renderDefinitionList,
   renderNote,
@@ -87,8 +84,7 @@ export function buildGroupReportJson(
     })
     .sort(
       (a, b) =>
-        compareStrings(a.shelterLabel, b.shelterLabel) ||
-        compareStrings(a.shelterId, b.shelterId)
+        compareStrings(a.shelterLabel, b.shelterLabel) || compareStrings(a.shelterId, b.shelterId)
     )
 
   const { peakPeople } = peakConcurrency(groupAssignmentRecords)
@@ -113,10 +109,7 @@ export function buildGroupReportJson(
   }
 }
 
-export function buildGroupReportHtml(
-  project: ProjectData,
-  report: GroupReportJson
-): string {
+export function buildGroupReportHtml(project: ProjectData, report: GroupReportJson): string {
   const address =
     report.group.location.addressText !== undefined &&
     report.group.location.addressText.trim() !== ''
@@ -147,9 +140,7 @@ export function buildGroupReportHtml(
         ],
         [reportStrings.fields.remainder, String(report.summary.remainder)]
       ]),
-      renderNote(
-        `${reportStrings.fields.totalAllocation}: ${report.summary.totalAllocation}`
-      )
+      renderNote(`${reportStrings.fields.totalAllocation}: ${report.summary.totalAllocation}`)
     ].join('\n')
   )
 

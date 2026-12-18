@@ -82,8 +82,7 @@ export function buildShelterReportJson(
       ]
     })
     .sort(
-      (a, b) =>
-        compareStrings(a.groupLabel, b.groupLabel) || compareStrings(a.groupId, b.groupId)
+      (a, b) => compareStrings(a.groupLabel, b.groupLabel) || compareStrings(a.groupId, b.groupId)
     )
 
   return {
@@ -101,10 +100,7 @@ export function buildShelterReportJson(
   }
 }
 
-export function buildShelterReportHtml(
-  project: ProjectData,
-  report: ShelterReportJson
-): string {
+export function buildShelterReportHtml(project: ProjectData, report: ShelterReportJson): string {
   const capacity = resolveShelterCapacity(report.shelter, report.type)
   const labelDisplay =
     report.shelter.label !== undefined && report.shelter.label.trim() !== ''
@@ -128,10 +124,7 @@ export function buildShelterReportHtml(
         reportStrings.fields.area,
         `${formatReportNumber(capacity.areaM2, 3)} ${reportStrings.units.squareMeters}`
       ],
-      [
-        reportStrings.fields.capacity,
-        `${capacity.capacityPeople} ${reportStrings.units.people}`
-      ],
+      [reportStrings.fields.capacity, `${capacity.capacityPeople} ${reportStrings.units.people}`],
       [reportStrings.fields.capacitySource, capacitySourceLabel],
       [
         reportStrings.fields.alertSeconds,
@@ -155,10 +148,7 @@ export function buildShelterReportHtml(
     `<div class="utilization-row"><span>${escapeHtml(reportStrings.utilization.peak)}: ${escapeHtml(String(report.utilization.assignedPeakPeople))} / ${escapeHtml(String(report.utilization.capacityPeople))}</span><span>${escapeHtml(formatReportPercent(report.utilization.utilizationPercent))}</span></div>`
   )
   utilizationParts.push(
-    renderUtilizationBar(
-      report.utilization.utilizationPercent,
-      report.utilization.isOverCapacity
-    )
+    renderUtilizationBar(report.utilization.utilizationPercent, report.utilization.isOverCapacity)
   )
   if (report.utilization.isOverCapacity) {
     utilizationParts.push(renderWarning(reportStrings.utilization.overCapacity))
@@ -169,10 +159,7 @@ export function buildShelterReportHtml(
   if (report.utilization.hasFreeCapacityAtAllTimes) {
     utilizationParts.push(renderNote(reportStrings.utilization.hasFreeCapacityAtAllTimes))
   }
-  const utilization = renderSection(
-    reportStrings.sections.utilization,
-    utilizationParts.join('\n')
-  )
+  const utilization = renderSection(reportStrings.sections.utilization, utilizationParts.join('\n'))
 
   const assignments = renderSection(
     reportStrings.sections.assignments,

@@ -40,7 +40,9 @@ export function SearchBox(): React.JSX.Element {
     searchQuery
   }
   const shelterUtilizations =
-    project !== null ? buildShelterUtilizations(project.shelters, project.assignments, typesById) : {}
+    project !== null
+      ? buildShelterUtilizations(project.shelters, project.assignments, typesById)
+      : {}
   const shelterCount =
     project !== null && layerVisibility.shelters
       ? filterShelters(project.shelters, shelterUtilizations, {

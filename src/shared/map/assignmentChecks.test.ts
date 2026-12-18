@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyProject } from '../data/createEmptyProject'
-import type {
-  Assignment,
-  Group,
-  Shelter,
-  ShelterType
-} from '../domain/types'
+import type { Assignment, Group, Shelter, ShelterType } from '../domain/types'
 import {
   checkGroupPeakForHeadcount,
   checkProposedGroupPeak,
@@ -155,11 +150,7 @@ describe('checkProposedShelterUtilization', () => {
 
 describe('isSameAssignmentNode', () => {
   it('blocks a cross-node group/shelter pair', () => {
-    expect(
-      isSameAssignmentNode(group('g1', 10, 'node-1'), shelter('s1', 'node-2'))
-    ).toBe(false)
-    expect(
-      isSameAssignmentNode(group('g1', 10, 'node-1'), shelter('s1', 'node-1'))
-    ).toBe(true)
+    expect(isSameAssignmentNode(group('g1', 10, 'node-1'), shelter('s1', 'node-2'))).toBe(false)
+    expect(isSameAssignmentNode(group('g1', 10, 'node-1'), shelter('s1', 'node-1'))).toBe(true)
   })
 })

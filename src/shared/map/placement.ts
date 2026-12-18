@@ -187,10 +187,7 @@ export function nextFreeNumber(
   return next
 }
 
-export function nextShelterNumber(
-  shelters: readonly Shelter[],
-  typeName: string
-): number {
+export function nextShelterNumber(shelters: readonly Shelter[], typeName: string): number {
   return nextFreeNumber(
     typeName,
     shelters.map((shelter) => shelter.label)

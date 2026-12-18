@@ -116,11 +116,7 @@ describe('buildGroupReportJson', () => {
     expect(report.summary.peakAssigned).toBe(peakPeople)
     expect(report.summary.remainder).toBe(Math.max(0, 10 - peakPeople))
     expect(report.summary.totalAllocation).toBe(9)
-    expect(report.assignments.map((a) => a.shelterLabel)).toEqual([
-      'מקלט את',
-      'מקלט בט',
-      'מקלט בט'
-    ])
+    expect(report.assignments.map((a) => a.shelterLabel)).toEqual(['מקלט את', 'מקלט בט', 'מקלט בט'])
   })
 
   it('computes distance, coverage, and type name per assignment', () => {
@@ -180,9 +176,7 @@ describe('buildGroupReportHtml', () => {
     expect(html).toContain('08:00–14:00')
     expect(html).toContain('א-ה \u206614:00–17:00\u2069')
     expect(html.indexOf('מקלט את')).toBeLessThan(html.indexOf('מקלט בט'))
-    expect(html).toContain(
-      `<p class="report-note">${reportStrings.fields.totalAllocation}: 9</p>`
-    )
+    expect(html).toContain(`<p class="report-note">${reportStrings.fields.totalAllocation}: 9</p>`)
   })
 
   it('renders the empty state when the group has no assignments', () => {

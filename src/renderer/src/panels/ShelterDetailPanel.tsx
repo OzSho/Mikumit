@@ -17,10 +17,7 @@ export interface ShelterDetailPanelProps {
   onOpenReport: (reportType: ReportType, entityId: string) => void
 }
 
-function utilizationFor(
-  shelter: Shelter,
-  project: ProjectData
-): ShelterUtilization | null {
+function utilizationFor(shelter: Shelter, project: ProjectData): ShelterUtilization | null {
   const type = project.shelterTypes.find((candidate) => candidate.id === shelter.typeId)
   if (type === undefined) return null
   return shelterUtilization(shelter, project.assignments, type)
@@ -43,9 +40,7 @@ export function ShelterDetailPanel({
       ? resolveShelterCapacity(shelter, type)
       : { areaM2: shelter.areaM2 ?? 0, capacityPeople: shelter.capacityPeople }
   const utilization = utilizationFor(shelter, project)
-  const incoming = project.assignments.filter(
-    (assignment) => assignment.shelterId === shelter.id
-  )
+  const incoming = project.assignments.filter((assignment) => assignment.shelterId === shelter.id)
   const groupsById = new Map(project.groups.map((group) => [group.id, group]))
   const title = shelter.label ?? type?.name ?? he.details.shelterTitle
   const capacitySourceLabel =
@@ -57,16 +52,11 @@ export function ShelterDetailPanel({
       return {
         ...current,
         shelters: current.shelters.filter((candidate) => candidate.id !== shelter.id),
-        assignments: current.assignments.filter(
-          (assignment) => assignment.shelterId !== shelter.id
-        )
+        assignments: current.assignments.filter((assignment) => assignment.shelterId !== shelter.id)
       }
     })
     const mapState = useMapStore.getState()
-    if (
-      mapState.selectedEntity?.kind === 'shelter' &&
-      mapState.selectedEntity.id === shelter.id
-    ) {
+    if (mapState.selectedEntity?.kind === 'shelter' && mapState.selectedEntity.id === shelter.id) {
       mapState.setSelectedEntity(null)
     }
     setDeleteOpen(false)
@@ -107,7 +97,12 @@ export function ShelterDetailPanel({
               </span>
               <span>{formatPercent(utilization.utilizationPercent)}</span>
             </div>
-            <div className="utilization-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="utilization-bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div
                 className={`utilization-fill${utilization.isOverCapacity ? ' utilization-fill-over' : ''}`}
                 style={{ width: `${Math.min(100, Math.max(0, utilization.utilizationPercent))}%` }}
@@ -128,11 +123,7 @@ export function ShelterDetailPanel({
         <div className="detail-section-header">
           <h3 className="detail-section-title">{he.details.incomingAssignments}</h3>
           {isEdit ? (
-            <button
-              type="button"
-              className="map-button"
-              onClick={() => setAssignOpen(true)}
-            >
+            <button type="button" className="map-button" onClick={() => setAssignOpen(true)}>
               {he.assignment.add}
             </button>
           ) : null}
@@ -147,7 +138,9 @@ export function ShelterDetailPanel({
                 <li key={assignment.id} className="assignment-row">
                   <span className="assignment-main">
                     <strong>{group?.label ?? he.details.unknownGroup}</strong>
-                    <span>{he.details.assignmentCount.replace('{count}', String(assignment.count))}</span>
+                    <span>
+                      {he.details.assignmentCount.replace('{count}', String(assignment.count))}
+                    </span>
                   </span>
                   <span className="assignment-windows">
                     {formatTimeWindows(assignment.timeWindows)}

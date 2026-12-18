@@ -60,10 +60,7 @@ export function formatPeakBlockedMessage(
     .replace('{headcount}', String(headcount))
 }
 
-export function formatAssignmentDistance(
-  distanceMeters: number,
-  radiusMeters: number
-): string {
+export function formatAssignmentDistance(distanceMeters: number, radiusMeters: number): string {
   return he.assignment.distance
     .replace('{distance}', formatDecimal(distanceMeters, 1))
     .replace('{radius}', formatDecimal(radiusMeters, 1))

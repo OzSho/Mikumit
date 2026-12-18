@@ -14,11 +14,7 @@ import type {
   Point2D,
   ShelterUtilization
 } from '../domain/types'
-import {
-  isCalibratedMapNode,
-  isDescendantOrSelf,
-  positionForAggregation
-} from '../map/aggregation'
+import { isCalibratedMapNode, isDescendantOrSelf, positionForAggregation } from '../map/aggregation'
 import { rootOf } from '../map/treePaths'
 import { worstTemporalGapHeadcount } from '../map/uncoveredPredicates'
 import { zoneMetricsForNode } from '../map/zoneAnalysis'
@@ -98,12 +94,7 @@ export function buildSituationReportJson(
     if (!isDescendantOrSelf(shelter.mapNodeId, nodeId, nodes)) continue
     const type = typesById.get(shelter.typeId)
     if (type === undefined) continue
-    const position = positionForAggregation(
-      shelter.position,
-      shelter.mapNodeId,
-      nodeId,
-      nodes
-    )
+    const position = positionForAggregation(shelter.position, shelter.mapNodeId, nodeId, nodes)
     if (position === null) continue
     const resolved = resolveShelterCapacity(shelter, type)
     const utilization = shelterUtilization(shelter, [...project.assignments], type)
@@ -134,12 +125,13 @@ export function buildSituationReportJson(
     })
   }
 
-  const includedZones: Array<{ zone: CoverageZone; metrics: ReturnType<typeof zoneMetricsForNode> }> = []
+  const includedZones: Array<{
+    zone: CoverageZone
+    metrics: ReturnType<typeof zoneMetricsForNode>
+  }> = []
   for (const zone of project.coverageZones) {
     if (!isDescendantOrSelf(zone.mapNodeId, nodeId, nodes)) continue
-    if (
-      positionForAggregation({ x: 0, y: 0 }, zone.mapNodeId, nodeId, nodes) === null
-    ) {
+    if (positionForAggregation({ x: 0, y: 0 }, zone.mapNodeId, nodeId, nodes) === null) {
       continue
     }
     includedZones.push({ zone, metrics: zoneMetricsForNode(zone, project) })
@@ -196,10 +188,7 @@ export function buildSituationReportJson(
       label: entry.label,
       overBy: entry.utilization.assignedPeakPeople - entry.utilization.capacityPeople
     }))
-    .sort(
-      (a, b) =>
-        compareStrings(a.label, b.label) || compareStrings(a.shelterId, b.shelterId)
-    )
+    .sort((a, b) => compareStrings(a.label, b.label) || compareStrings(a.shelterId, b.shelterId))
 
   const transformedGroups: Group[] = includedGroups.map((entry) => ({
     ...entry.group,
@@ -212,11 +201,7 @@ export function buildSituationReportJson(
     ...entry.shelter,
     position: entry.position
   }))
-  const spatialRows = uncoveredGroups(
-    transformedGroups,
-    transformedShelters,
-    project.assignments
-  )
+  const spatialRows = uncoveredGroups(transformedGroups, transformedShelters, project.assignments)
   const spatialByGroup = new Map(spatialRows.map((row) => [row.groupId, row]))
 
   const uncoveredGroupProblems = includedGroups
@@ -235,25 +220,17 @@ export function buildSituationReportJson(
         }
       ]
     })
-    .sort(
-      (a, b) => compareStrings(a.label, b.label) || compareStrings(a.groupId, b.groupId)
-    )
+    .sort((a, b) => compareStrings(a.label, b.label) || compareStrings(a.groupId, b.groupId))
 
   const includedGroupsById = new Map(includedGroups.map((entry) => [entry.group.id, entry]))
-  const includedSheltersById = new Map(
-    includedShelters.map((entry) => [entry.shelter.id, entry])
-  )
+  const includedSheltersById = new Map(includedShelters.map((entry) => [entry.shelter.id, entry]))
   const outsideRadiusAssignments = project.assignments
     .flatMap((assignment) => {
       const groupEntry = includedGroupsById.get(assignment.groupId)
       const shelterEntry = includedSheltersById.get(assignment.shelterId)
       if (groupEntry === undefined || shelterEntry === undefined) return []
       if (
-        pointInRadius(
-          groupEntry.position,
-          shelterEntry.position,
-          shelterEntry.shelter.radiusMeters
-        )
+        pointInRadius(groupEntry.position, shelterEntry.position, shelterEntry.shelter.radiusMeters)
       ) {
         return []
       }
@@ -297,10 +274,7 @@ export function buildSituationReportJson(
         (total, entry) => total + sanitizeCount(entry.resolved.capacityPeople),
         0
       ),
-      groupHeadcountTotal: includedGroups.reduce(
-        (total, entry) => total + entry.headcount,
-        0
-      )
+      groupHeadcountTotal: includedGroups.reduce((total, entry) => total + entry.headcount, 0)
     },
     shelters,
     groups,
@@ -321,10 +295,7 @@ export function buildSituationReportHtml(
     reportStrings.sections.mapDetails,
     renderDefinitionList([
       [reportStrings.fields.mapName, report.node.name],
-      [
-        reportStrings.fields.mapKind,
-        reportStrings.mapKinds[report.node.kind] ?? report.node.kind
-      ],
+      [reportStrings.fields.mapKind, reportStrings.mapKinds[report.node.kind] ?? report.node.kind],
       [reportStrings.fields.mapDepth, String(report.node.depth)],
       [reportStrings.fields.mapParent, report.node.parentId ?? reportStrings.unknown.notSet],
       [reportStrings.fields.mapRoot, report.node.rootId]
@@ -337,14 +308,8 @@ export function buildSituationReportHtml(
       [reportStrings.fields.shelterCount, String(report.aggregation.shelterCount)],
       [reportStrings.fields.groupCount, String(report.aggregation.groupCount)],
       [reportStrings.fields.zoneCount, String(report.aggregation.zoneCount)],
-      [
-        reportStrings.fields.totalCapacity,
-        String(report.aggregation.shelterCapacityTotal)
-      ],
-      [
-        reportStrings.fields.totalHeadcount,
-        String(report.aggregation.groupHeadcountTotal)
-      ]
+      [reportStrings.fields.totalCapacity, String(report.aggregation.shelterCapacityTotal)],
+      [reportStrings.fields.totalHeadcount, String(report.aggregation.groupHeadcountTotal)]
     ])
   )
 
@@ -365,9 +330,7 @@ export function buildSituationReportHtml(
         formatReportNumber(shelter.areaM2, 3),
         String(shelter.capacityPeople),
         formatReportPercent(shelter.utilization),
-        shelter.isOverCapacity
-          ? reportStrings.booleans.yes
-          : reportStrings.booleans.no
+        shelter.isOverCapacity ? reportStrings.booleans.yes : reportStrings.booleans.no
       ]),
       emptyText: reportStrings.empty.situationShelters
     })
@@ -415,10 +378,7 @@ export function buildSituationReportHtml(
     renderSubheading(reportStrings.sections.overcapacityShelters),
     renderReportTable({
       columns: [reportStrings.tableHeads.shelterLabel, reportStrings.tableHeads.overBy],
-      rows: report.problems.overcapacityShelters.map((item) => [
-        item.label,
-        String(item.overBy)
-      ]),
+      rows: report.problems.overcapacityShelters.map((item) => [item.label, String(item.overBy)]),
       emptyText: reportStrings.empty.situationOvercapacity
     })
   ].join('\n')

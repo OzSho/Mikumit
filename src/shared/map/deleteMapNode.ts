@@ -1,9 +1,5 @@
 import type { ID, MapNode, ProjectData } from '../domain/types'
-import {
-  collectSubtreeIds,
-  countNodeReferences,
-  type NodeReferenceCounts
-} from './treePaths'
+import { collectSubtreeIds, countNodeReferences, type NodeReferenceCounts } from './treePaths'
 
 export interface DeleteMapNodePlan {
   node: MapNode
@@ -83,8 +79,7 @@ export function deleteMapNodeSubtree(project: ProjectData, nodeId: ID): DeleteMa
       coverageZones: project.coverageZones.filter((zone) => !plan.deletedIds.has(zone.mapNodeId)),
       assignments: project.assignments.filter(
         (assignment) =>
-          !deletedShelterIds.has(assignment.shelterId) &&
-          !deletedGroupIds.has(assignment.groupId)
+          !deletedShelterIds.has(assignment.shelterId) && !deletedGroupIds.has(assignment.groupId)
       ),
       activeMapNodeId: plan.nextActiveNodeId
     },

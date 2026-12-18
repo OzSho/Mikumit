@@ -21,8 +21,7 @@ export function UncoveredGroupsPanel(): React.JSX.Element | null {
     zoneFilterId !== null
       ? (project.coverageZones.find((zone) => zone.id === zoneFilterId) ?? null)
       : null
-  const visibleRows =
-    filterZone !== null ? filterUncoveredGroupsInZone(rows, filterZone) : rows
+  const visibleRows = filterZone !== null ? filterUncoveredGroupsInZone(rows, filterZone) : rows
 
   return (
     <section className="sidebar-section uncovered-panel" aria-label={he.uncovered.title}>
@@ -40,11 +39,7 @@ export function UncoveredGroupsPanel(): React.JSX.Element | null {
           {filterZone !== null ? (
             <div className="uncovered-filter">
               <span>{he.uncovered.filteredBy.replace('{name}', filterZone.name)}</span>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setZoneFilter(null)}
-              >
+              <button type="button" className="link-button" onClick={() => setZoneFilter(null)}>
                 {he.uncovered.clearFilter}
               </button>
             </div>

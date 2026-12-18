@@ -70,14 +70,28 @@ describe('footprint helpers', () => {
   })
 
   it('computes shoelace area and area centroid for polygons', () => {
-    expect(polygonArea([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }])).toBe(6)
-    const centroid = polygonCentroid([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }])
+    expect(
+      polygonArea([
+        { x: 0, y: 0 },
+        { x: 4, y: 0 },
+        { x: 0, y: 3 }
+      ])
+    ).toBe(6)
+    const centroid = polygonCentroid([
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+      { x: 0, y: 3 }
+    ])
     expect(centroid.x).toBeCloseTo(4 / 3, 10)
     expect(centroid.y).toBeCloseTo(1, 10)
   })
 
   it('scales polygon vertices around its centroid to target width/height', () => {
-    const points = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }]
+    const points = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+      { x: 0, y: 3 }
+    ]
     const scaled = scalePolygonToSize(points, 8, 6)
     const box = footprintAABB({ kind: 'polygon', points: scaled }, 0)
     expect(box.maxX - box.minX).toBeCloseTo(8, 10)

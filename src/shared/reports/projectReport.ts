@@ -1,10 +1,6 @@
 import type { ProjectData } from '../domain/types'
 import { reportFilenameBase } from './filenames'
-import {
-  renderDefinitionList,
-  renderReportDocument,
-  renderSection
-} from './htmlHelpers'
+import { renderDefinitionList, renderReportDocument, renderSection } from './htmlHelpers'
 import { reportStrings } from './reportStrings'
 import type { ReportBundle } from './reportTypes'
 
@@ -16,10 +12,7 @@ export function buildProjectReportJson(project: ProjectData): ProjectData {
   return project
 }
 
-export function buildProjectReportHtml(
-  project: ProjectData,
-  now: Date = new Date()
-): string {
+export function buildProjectReportHtml(project: ProjectData, now: Date = new Date()): string {
   const counts = renderSection(
     reportStrings.sections.projectSummary,
     renderDefinitionList([

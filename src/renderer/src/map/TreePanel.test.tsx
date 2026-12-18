@@ -49,11 +49,7 @@ function renderTree(): string {
     node('root-b', null, 0, 'מפה שנייה')
   ]
   return renderToStaticMarkup(
-    <TreePanel
-      project={project}
-      activeNodeId="root-a"
-      onNavigate={() => {}}
-    />
+    <TreePanel project={project} activeNodeId="root-a" onNavigate={() => {}} />
   )
 }
 

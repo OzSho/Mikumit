@@ -2,9 +2,7 @@ import { he } from '../i18n/he'
 import { parseProjectJson, validateFolderImport, type ImportSource } from './importUi'
 
 export type ImportFlowResult =
-  | { ok: true; source: ImportSource }
-  | { ok: false; errors: string[] }
-  | null
+  { ok: true; source: ImportSource } | { ok: false; errors: string[] } | null
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)

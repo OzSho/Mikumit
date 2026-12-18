@@ -27,10 +27,7 @@ export function CustomPolygonShelterDialog({
 }: CustomPolygonShelterDialogProps): React.JSX.Element {
   const [capacity, setCapacity] = useState(() => String(derivedCapacity))
   const capacityNum = parseFiniteNumber(capacity)
-  const valid =
-    isPositiveInteger(capacityNum) &&
-    capacityNum >= 1 &&
-    capacityNum <= derivedCapacity
+  const valid = isPositiveInteger(capacityNum) && capacityNum >= 1 && capacityNum <= derivedCapacity
   const capacityError = valid
     ? undefined
     : he.map.customPolygon.invalidCapacity.replace('{max}', String(derivedCapacity))
@@ -42,9 +39,7 @@ export function CustomPolygonShelterDialog({
         <p className="form-hint">
           {`${he.map.customPolygon.area}: ${formatDecimal(areaM2, 2)} ${he.units.squareMeters}`}
         </p>
-        <p className="form-hint">
-          {`${he.map.customPolygon.derivedCapacity}: ${derivedCapacity}`}
-        </p>
+        <p className="form-hint">{`${he.map.customPolygon.derivedCapacity}: ${derivedCapacity}`}</p>
         <TextField
           autoFocus
           type="number"

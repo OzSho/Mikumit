@@ -62,9 +62,7 @@ export function ZoneLayer({
   onMoveZone
 }: ZoneLayerProps): React.JSX.Element | null {
   const selectedZone =
-    selectedZoneId === null
-      ? null
-      : (zones.find((zone) => zone.id === selectedZoneId) ?? null)
+    selectedZoneId === null ? null : (zones.find((zone) => zone.id === selectedZoneId) ?? null)
   const selectedBasePolygon =
     selectedZone !== null && activeNodeId !== null
       ? transformZonePolygon(selectedZone, activeNodeId, nodes)
@@ -115,16 +113,11 @@ export function ZoneLayer({
         const canDrag = selected && canDragSelected
         const metric = metricsById[zone.id]
         const heatColor =
-          heatEnabled && metric !== undefined
-            ? coverageHeatColor(metric.coveragePercent)
-            : null
+          heatEnabled && metric !== undefined ? coverageHeatColor(metric.coveragePercent) : null
         const fillColor = heatColor ?? color
         const strokeColor = selected ? ZONE_SELECTED_STROKE : (heatColor ?? color)
-        const fillOpacity =
-          heatColor !== null ? (selected ? 0.4 : 0.3) : selected ? 0.2 : 0.12
-        const points = transformedPolygon
-          .map((point) => `${point.x},${point.y}`)
-          .join(' ')
+        const fillOpacity = heatColor !== null ? (selected ? 0.4 : 0.3) : selected ? 0.2 : 0.12
+        const points = transformedPolygon.map((point) => `${point.x},${point.y}`).join(' ')
         const corner = topLeftPoint(transformedPolygon)
         return (
           <g

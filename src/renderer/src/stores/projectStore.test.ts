@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DataLocation, LoadResult, SaveResult } from '../../../shared/data/adapter'
 import { createEmptyProject } from '../../../shared/data/createEmptyProject'
-import type { CoverageZone, Group, MapNode, ProjectData, Shelter } from '../../../shared/domain/types'
+import type {
+  CoverageZone,
+  Group,
+  MapNode,
+  ProjectData,
+  Shelter
+} from '../../../shared/domain/types'
 import { deleteMapNodeSubtree } from '../../../shared/map/deleteMapNode'
 import { createProjectStore, type ProjectStoreApi } from './projectStore'
 
@@ -395,10 +401,12 @@ describe('projectStore undo/redo history', () => {
     return { api, store }
   }
 
-  const rename = (name: string) => (project: ProjectData): ProjectData => ({
-    ...project,
-    meta: { ...project.meta, name }
-  })
+  const rename =
+    (name: string) =>
+    (project: ProjectData): ProjectData => ({
+      ...project,
+      meta: { ...project.meta, name }
+    })
 
   it('pushes the previous project on replaceProject and restores it on undo, then redo', async () => {
     const { store } = await setup()
@@ -617,10 +625,7 @@ describe('projectStore compound map navigation history', () => {
 
     store.getState().undo()
 
-    expect(store.getState().project?.mapNodes.map((node) => node.id)).toEqual([
-      'root',
-      'area'
-    ])
+    expect(store.getState().project?.mapNodes.map((node) => node.id)).toEqual(['root', 'area'])
     expect(store.getState().project?.activeMapNodeId).toBe('root')
   })
 
@@ -638,10 +643,7 @@ describe('projectStore compound map navigation history', () => {
 
     store.getState().undo()
 
-    expect(store.getState().project?.mapNodes.map((node) => node.id)).toEqual([
-      'root',
-      'area'
-    ])
+    expect(store.getState().project?.mapNodes.map((node) => node.id)).toEqual(['root', 'area'])
     expect(store.getState().project?.activeMapNodeId).toBe('area')
   })
 

@@ -5,10 +5,7 @@ export interface ReportWebContentsLike {
   once(event: string, listener: (...args: unknown[]) => void): void
   removeListener(event: string, listener: (...args: unknown[]) => void): void
   executeJavaScript(code: string): Promise<unknown>
-  printToPDF(options: {
-    printBackground: boolean
-    preferCSSPageSize: boolean
-  }): Promise<Buffer>
+  printToPDF(options: { printBackground: boolean; preferCSSPageSize: boolean }): Promise<Buffer>
 }
 
 export interface HiddenReportWindow {
@@ -76,8 +73,7 @@ function waitForDocumentLoad(
     }
     const onFinish = (): void => finish()
     const onFail = (...args: unknown[]): void => {
-      const errorDescription =
-        typeof args[2] === 'string' ? args[2] : 'unknown error'
+      const errorDescription = typeof args[2] === 'string' ? args[2] : 'unknown error'
       fail(new Error(`${LOAD_FAILED_ERROR}: ${errorDescription}`))
     }
     const timer = setTimeout(() => {
@@ -102,9 +98,7 @@ function waitForFonts(win: HiddenReportWindow, timeoutMs: number): Promise<void>
       reject(new Error(FONTS_TIMEOUT_ERROR))
     }, timeoutMs)
 
-    Promise.resolve(
-      win.webContents.executeJavaScript('document.fonts.ready.then(() => true)')
-    )
+    Promise.resolve(win.webContents.executeJavaScript('document.fonts.ready.then(() => true)'))
       .then(() => {
         if (settled) return
         settled = true
@@ -120,9 +114,7 @@ function waitForFonts(win: HiddenReportWindow, timeoutMs: number): Promise<void>
   })
 }
 
-export async function exportPdfFile(
-  options: PdfExportFileOptions
-): Promise<ReportExportResult> {
+export async function exportPdfFile(options: PdfExportFileOptions): Promise<ReportExportResult> {
   const { html, suggestedName, deps } = options
   const tempFile = join(deps.getTempDir(), `shelter-report-${deps.randomId()}.html`)
   let win: HiddenReportWindow | null = null

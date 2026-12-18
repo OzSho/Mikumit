@@ -3,11 +3,7 @@ import { createEmptyProject } from '../data/createEmptyProject'
 import type { Assignment, Group, ProjectData, Shelter, ShelterType } from '../domain/types'
 import { shelterUtilization } from '../domain/time'
 import { reportStrings } from './reportStrings'
-import {
-  buildShelterReport,
-  buildShelterReportHtml,
-  buildShelterReportJson
-} from './shelterReport'
+import { buildShelterReport, buildShelterReportHtml, buildShelterReportJson } from './shelterReport'
 
 const now = '2026-01-01T00:00:00.000Z'
 
@@ -125,13 +121,9 @@ describe('buildShelterReportJson', () => {
 
   it('throws a domain error key for missing entities', () => {
     const project = makeProject()
-    expect(() => buildShelterReportJson(project, 'missing')).toThrow(
-      'reports.shelterNotFound'
-    )
+    expect(() => buildShelterReportJson(project, 'missing')).toThrow('reports.shelterNotFound')
     project.shelterTypes = []
-    expect(() => buildShelterReportJson(project, 's1')).toThrow(
-      'reports.shelterTypeNotFound'
-    )
+    expect(() => buildShelterReportJson(project, 's1')).toThrow('reports.shelterTypeNotFound')
   })
 })
 

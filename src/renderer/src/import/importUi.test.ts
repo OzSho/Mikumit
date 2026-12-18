@@ -222,11 +222,7 @@ describe('groupConflicts', () => {
       { kind: 'alertZones', id: 'az1', incomingLabel: 'אזור' }
     ])
 
-    expect(groups.map((group) => group.kind)).toEqual([
-      'shelters',
-      'alertZones',
-      'mapNodes'
-    ])
+    expect(groups.map((group) => group.kind)).toEqual(['shelters', 'alertZones', 'mapNodes'])
     expect(groups[0].label).toBe(he.import.kinds.shelters)
     expect(groups[0].items.map((item) => item.id)).toEqual(['a', 'z'])
     expect(groups[1].items[0]).toMatchObject({ id: 'az1', incomingLabel: 'אזור' })

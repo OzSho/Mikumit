@@ -78,11 +78,7 @@ export function footprintSize(footprint: Footprint): { widthM: number; heightM: 
   }
 }
 
-export function pointInFootprint(
-  point: Point2D,
-  footprint: Footprint,
-  rotationDeg = 0
-): boolean {
+export function pointInFootprint(point: Point2D, footprint: Footprint, rotationDeg = 0): boolean {
   const unrotated = rotatePoint(point, -normalizeRotationDeg(rotationDeg))
   if (footprint.kind === 'rect') {
     return (
@@ -102,11 +98,7 @@ export function pointInShelterFootprint(
     x: pointLocal.x - shelter.position.x,
     y: pointLocal.y - shelter.position.y
   }
-  return pointInFootprint(
-    relative,
-    effectiveFootprint(shelter, type),
-    shelter.rotationDeg ?? 0
-  )
+  return pointInFootprint(relative, effectiveFootprint(shelter, type), shelter.rotationDeg ?? 0)
 }
 
 export function polygonArea(points: readonly Point2D[]): number {
@@ -146,10 +138,10 @@ export function polygonCentroid(points: readonly Point2D[]): Point2D {
     const centroid = { x: cx * factor, y: cy * factor }
     if (Number.isFinite(centroid.x) && Number.isFinite(centroid.y)) return centroid
   }
-  const sum = points.reduce(
-    (acc, point) => ({ x: acc.x + point.x, y: acc.y + point.y }),
-    { x: 0, y: 0 }
-  )
+  const sum = points.reduce((acc, point) => ({ x: acc.x + point.x, y: acc.y + point.y }), {
+    x: 0,
+    y: 0
+  })
   return { x: sum.x / points.length, y: sum.y / points.length }
 }
 

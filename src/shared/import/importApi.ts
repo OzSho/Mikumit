@@ -39,8 +39,7 @@ export interface ExportProjectFolderPayload {
 }
 
 export type ExportProjectFolderResult =
-  | { saved: true; folderPath: string; filesCopied: number }
-  | { saved: false; error?: string }
+  { saved: true; folderPath: string; filesCopied: number } | { saved: false; error?: string }
 
 export interface ImportExportApi {
   openImportJsonFile(): Promise<ImportPathResult | null>

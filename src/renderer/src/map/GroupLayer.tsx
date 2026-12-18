@@ -44,9 +44,7 @@ export function GroupLayer({
   calibrated
 }: GroupLayerProps): React.JSX.Element | null {
   const selectedGroup =
-    selectedGroupId === null
-      ? null
-      : (groups.find((group) => group.id === selectedGroupId) ?? null)
+    selectedGroupId === null ? null : (groups.find((group) => group.id === selectedGroupId) ?? null)
   const selectedOrigin =
     selectedGroup !== null && activeNodeId !== null
       ? positionForAggregation(

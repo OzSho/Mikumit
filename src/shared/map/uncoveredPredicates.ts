@@ -1,12 +1,6 @@
 import { pointInPolygon, uncoveredGroups } from '../domain/coverage'
 import { activeCountAtMinute } from '../domain/time'
-import type {
-  Assignment,
-  CoverageZone,
-  Group,
-  ID,
-  ProjectData
-} from '../domain/types'
+import type { Assignment, CoverageZone, Group, ID, ProjectData } from '../domain/types'
 
 const MINUTES_PER_DAY = 1440
 const DAYS_PER_WEEK = 7
@@ -89,9 +83,7 @@ export function collectUncoveredGroups(project: ProjectData): UncoveredGroupRow[
   }
 
   for (const [nodeId, nodeGroups] of groupsByNode) {
-    const nodeShelters = project.shelters.filter(
-      (shelter) => shelter.mapNodeId === nodeId
-    )
+    const nodeShelters = project.shelters.filter((shelter) => shelter.mapNodeId === nodeId)
     const spatialRows = uncoveredGroups(nodeGroups, nodeShelters, project.assignments)
     const spatialByGroup = new Map(spatialRows.map((row) => [row.groupId, row]))
 

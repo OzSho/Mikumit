@@ -8,11 +8,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import type { ID, ProjectData } from '../../../shared/domain/types'
 import type { ReportExportResult } from '../../../shared/reports'
 import { he } from '../i18n/he'
-import {
-  buildReport,
-  suggestedExportName,
-  type ReportType
-} from './reportUi'
+import { buildReport, suggestedExportName, type ReportType } from './reportUi'
 
 export interface ReportPreviewDialogProps {
   open: boolean
@@ -114,11 +110,7 @@ export function ReportPreviewDialog({
             void handleExport('json')
           }}
         >
-          {busy === 'json' ? (
-            <CircularProgress size={16} color="inherit" />
-          ) : (
-            he.reports.exportJson
-          )}
+          {busy === 'json' ? <CircularProgress size={16} color="inherit" /> : he.reports.exportJson}
         </Button>
         <Button disabled={busy !== null} onClick={handleClose}>
           {he.reports.close}

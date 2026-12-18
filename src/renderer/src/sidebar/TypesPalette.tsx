@@ -92,11 +92,7 @@ export function TypesPalette(): React.JSX.Element | null {
     <section className="sidebar-section type-palette" aria-label={he.palette.title}>
       <div className="sidebar-title-row">
         <h2 className="sidebar-title">{he.palette.title}</h2>
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => setManagerOpen(true)}
-        >
+        <button type="button" className="link-button" onClick={() => setManagerOpen(true)}>
           {he.palette.manage}
         </button>
       </div>

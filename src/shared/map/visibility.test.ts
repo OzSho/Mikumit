@@ -171,9 +171,7 @@ describe('visibleSheltersForNode', () => {
       'grandchild'
     ])
     expect(
-      visibleSheltersForNode(aggregated, typesById, ctx({ mapNodeId: 'child-1' })).map(
-        (s) => s.id
-      )
+      visibleSheltersForNode(aggregated, typesById, ctx({ mapNodeId: 'child-1' })).map((s) => s.id)
     ).toEqual(['child', 'grandchild'])
     expect(
       visibleSheltersForNode(aggregated, typesById, ctx({ mapNodeId: 'grandchild-1' })).map(

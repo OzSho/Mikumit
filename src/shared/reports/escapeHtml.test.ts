@@ -3,9 +3,7 @@ import { escapeHtml } from './escapeHtml'
 
 describe('escapeHtml', () => {
   it('escapes a script tag', () => {
-    expect(escapeHtml('<script>alert(1)</script>')).toBe(
-      '&lt;script&gt;alert(1)&lt;/script&gt;'
-    )
+    expect(escapeHtml('<script>alert(1)</script>')).toBe('&lt;script&gt;alert(1)&lt;/script&gt;')
   })
 
   it('escapes ampersands', () => {

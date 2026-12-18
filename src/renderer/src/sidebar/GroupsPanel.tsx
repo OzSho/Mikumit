@@ -27,11 +27,7 @@ export function GroupsPanel(): React.JSX.Element | null {
   const canAdd = isEdit && activeNode !== null && calibrated
   const defaultPosition =
     activeNode !== null && calibrated && paneSize.width > 0 && paneSize.height > 0
-      ? screenToLocal(
-          { x: paneSize.width / 2, y: paneSize.height / 2 },
-          viewport,
-          paneSize
-        )
+      ? screenToLocal({ x: paneSize.width / 2, y: paneSize.height / 2 }, viewport, paneSize)
       : { x: 0, y: 0 }
   const defaultLabel = `${he.map.defaults.groupPrefix} ${nextGroupNumber(
     project.groups,
@@ -47,11 +43,7 @@ export function GroupsPanel(): React.JSX.Element | null {
             type="button"
             className="map-button"
             disabled={!canAdd}
-            title={
-              activeNode !== null && !calibrated
-                ? he.map.placement.calibrateFirst
-                : undefined
-            }
+            title={activeNode !== null && !calibrated ? he.map.placement.calibrateFirst : undefined}
             onClick={() => {
               if (canAdd) setCreateOpen(true)
             }}

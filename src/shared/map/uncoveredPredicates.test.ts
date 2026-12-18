@@ -58,17 +58,13 @@ function assignment(
 describe('hasTemporalUndercoverage', () => {
   it('flags a group whose assignment covers only part of the day', () => {
     const g = group('g1', 'node-1', 0, 100)
-    const assignments = [
-      assignment('a1', 'g1', 's1', 100, [{ startMinute: 480, endMinute: 840 }])
-    ]
+    const assignments = [assignment('a1', 'g1', 's1', 100, [{ startMinute: 480, endMinute: 840 }])]
     expect(hasTemporalUndercoverage(g, assignments)).toBe(true)
   })
 
   it('does not flag a full-day full-headcount assignment', () => {
     const g = group('g1', 'node-1', 0, 100)
-    const assignments = [
-      assignment('a1', 'g1', 's1', 100, [{ startMinute: 0, endMinute: 0 }])
-    ]
+    const assignments = [assignment('a1', 'g1', 's1', 100, [{ startMinute: 0, endMinute: 0 }])]
     expect(hasTemporalUndercoverage(g, assignments)).toBe(false)
   })
 })
@@ -83,9 +79,7 @@ describe('collectUncoveredGroups', () => {
     ]
     project.shelters = [shelter('s1', 'node-1', 10, 50)]
     project.assignments = [
-      assignment('a-temporal', 'g-temporal', 's1', 10, [
-        { startMinute: 480, endMinute: 840 }
-      ]),
+      assignment('a-temporal', 'g-temporal', 's1', 10, [{ startMinute: 480, endMinute: 840 }]),
       assignment('a-covered', 'g-covered', 's1', 10, [{ startMinute: 0, endMinute: 0 }])
     ]
 
@@ -103,9 +97,7 @@ describe('collectUncoveredGroups', () => {
     const project = createEmptyProject()
     project.groups = [group('g1', 'node-1', 0, 10)]
     project.shelters = [shelter('s2', 'node-2', 0, 100)]
-    project.assignments = [
-      assignment('a1', 'g1', 's2', 10, [{ startMinute: 0, endMinute: 0 }])
-    ]
+    project.assignments = [assignment('a1', 'g1', 's2', 10, [{ startMinute: 0, endMinute: 0 }])]
 
     const rows = collectUncoveredGroups(project)
     expect(rows.map((row) => row.group.id)).toEqual(['g1'])
@@ -135,8 +127,6 @@ describe('filterUncoveredGroupsInZone', () => {
     }
 
     const rows = collectUncoveredGroups(project)
-    expect(filterUncoveredGroupsInZone(rows, zone).map((row) => row.group.id)).toEqual([
-      'inside'
-    ])
+    expect(filterUncoveredGroupsInZone(rows, zone).map((row) => row.group.id)).toEqual(['inside'])
   })
 })

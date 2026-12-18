@@ -297,16 +297,10 @@ describe('import:applyImages', () => {
 
     for (const bad of invalidNames) {
       expect(() =>
-        handler(
-          {},
-          { folderPath: folder, copyPlan: { toCopy: [bad], toDelete: [] } }
-        )
+        handler({}, { folderPath: folder, copyPlan: { toCopy: [bad], toDelete: [] } })
       ).toThrow(/bare image filename/)
       expect(() =>
-        handler(
-          {},
-          { folderPath: folder, copyPlan: { toCopy: [], toDelete: [bad] } }
-        )
+        handler({}, { folderPath: folder, copyPlan: { toCopy: [], toDelete: [bad] } })
       ).toThrow(/bare image filename/)
     }
   })
@@ -315,12 +309,15 @@ describe('import:applyImages', () => {
     registerImportIpc(makeAdapter(join(tempRoot, 'data', 'shelter-data.json')))
     const handler = electronMock.handlers.get('import:applyImages')!
 
-    for (const invalid of [null, undefined, {}, { folderPath: 'relative', copyPlan: { toCopy: [], toDelete: [] } }]) {
+    for (const invalid of [
+      null,
+      undefined,
+      {},
+      { folderPath: 'relative', copyPlan: { toCopy: [], toDelete: [] } }
+    ]) {
       expect(() => handler({}, invalid)).toThrow()
     }
-    expect(() =>
-      handler({}, { folderPath: '/tmp/f', copyPlan: null })
-    ).toThrow(/copyPlan/)
+    expect(() => handler({}, { folderPath: '/tmp/f', copyPlan: null })).toThrow(/copyPlan/)
     expect(() =>
       handler({}, { folderPath: '/tmp/f', copyPlan: { toCopy: 'x.png', toDelete: [] } })
     ).toThrow(/array of filenames/)
@@ -452,9 +449,7 @@ describe('reports:exportProjectFolder', () => {
   it('writes data with filesCopied 0 when the current maps directory does not exist', async () => {
     const chosen = join(tempRoot, 'export')
     await mkdir(chosen, { recursive: true })
-    registerProjectFolderExportIpc(
-      makeAdapter(join(tempRoot, 'no-maps-data', 'shelter-data.json'))
-    )
+    registerProjectFolderExportIpc(makeAdapter(join(tempRoot, 'no-maps-data', 'shelter-data.json')))
     electronMock.showOpenDialog.mockResolvedValueOnce({
       canceled: false,
       filePaths: [chosen]
@@ -476,11 +471,7 @@ describe('reports:exportProjectFolder', () => {
     for (const invalid of [null, undefined, {}, { data: null }, { data: [] }]) {
       expect(() => handler({}, invalid)).toThrow(/payload/)
     }
-    expect(() =>
-      handler({}, { data: { schemaVersion: '1' } })
-    ).toThrow(/numeric schemaVersion/)
-    expect(() =>
-      validateExportProjectFolderPayload({ data: { schemaVersion: 1 } })
-    ).not.toThrow()
+    expect(() => handler({}, { data: { schemaVersion: '1' } })).toThrow(/numeric schemaVersion/)
+    expect(() => validateExportProjectFolderPayload({ data: { schemaVersion: 1 } })).not.toThrow()
   })
 })

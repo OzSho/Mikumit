@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserWindow } from 'electron'
-import {
-  registerReportIpc,
-  validateJsonExportPayload,
-  validatePdfExportPayload
-} from './ipc'
+import { registerReportIpc, validateJsonExportPayload, validatePdfExportPayload } from './ipc'
 
 type IpcHandler = (...args: unknown[]) => unknown
 
@@ -84,12 +80,8 @@ describe('validateJsonExportPayload', () => {
     expect(() => validateJsonExportPayload(null)).toThrow()
     expect(() => validateJsonExportPayload({ data: null, suggestedName: 'a.json' })).toThrow()
     expect(() => validateJsonExportPayload({ data: [1], suggestedName: 'a.json' })).toThrow()
-    expect(() =>
-      validateJsonExportPayload({ data: {}, suggestedName: 'a.pdf' })
-    ).toThrow()
-    expect(() =>
-      validateJsonExportPayload({ data: {}, suggestedName: 'sub/a.json' })
-    ).toThrow()
+    expect(() => validateJsonExportPayload({ data: {}, suggestedName: 'a.pdf' })).toThrow()
+    expect(() => validateJsonExportPayload({ data: {}, suggestedName: 'sub/a.json' })).toThrow()
   })
 })
 

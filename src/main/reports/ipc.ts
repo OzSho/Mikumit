@@ -35,10 +35,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function hasUnsafeNameChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i)
+    if (code <= 0x1f || value[i] === '/' || value[i] === '\\') return true
+  }
+  return false
+}
+
 function isSafeSuggestedName(value: unknown, extension: string): value is string {
   if (typeof value !== 'string') return false
   if (value.length <= extension.length || !value.endsWith(extension)) return false
-  if (/[\u0000-\u001f/\\]/.test(value)) return false
+  if (hasUnsafeNameChar(value)) return false
   if (value === '.' || value === '..') return false
   return basename(value) === value
 }
@@ -77,9 +85,7 @@ function showSaveDialog(
     defaultPath,
     filters: [{ name: filterName, extensions: [extension] }]
   }
-  return owner !== null
-    ? dialog.showSaveDialog(owner, options)
-    : dialog.showSaveDialog(options)
+  return owner !== null ? dialog.showSaveDialog(owner, options) : dialog.showSaveDialog(options)
 }
 
 function createElectronPdfDeps(owner: BrowserWindow | null): PdfExporterDeps {
@@ -106,8 +112,7 @@ function createElectronPdfDeps(owner: BrowserWindow | null): PdfExporterDeps {
         destroy: () => hidden.destroy()
       }
     },
-    showSaveDialog: (defaultPath) =>
-      showSaveDialog(owner, defaultPath, 'PDF', 'pdf'),
+    showSaveDialog: (defaultPath) => showSaveDialog(owner, defaultPath, 'PDF', 'pdf'),
     loadTimeoutMs: 10_000,
     fontTimeoutMs: 10_000
   }
@@ -127,8 +132,7 @@ const defaultDeps: ReportIpcDeps = {
       deps: {
         getDefaultSaveDir: () => app.getPath('downloads'),
         writeFile: (filePath, data) => writeFile(filePath, data, 'utf8'),
-        showSaveDialog: (defaultPath) =>
-          showSaveDialog(owner, defaultPath, 'JSON', 'json')
+        showSaveDialog: (defaultPath) => showSaveDialog(owner, defaultPath, 'JSON', 'json')
       }
     })
 }

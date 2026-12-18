@@ -14,9 +14,7 @@ export interface JsonExportFileOptions {
   deps: JsonExporterDeps
 }
 
-export async function exportJsonFile(
-  options: JsonExportFileOptions
-): Promise<ReportExportResult> {
+export async function exportJsonFile(options: JsonExportFileOptions): Promise<ReportExportResult> {
   const { data, suggestedName, deps } = options
   const defaultPath = join(deps.getDefaultSaveDir(), suggestedName)
   const dialogResult = await deps.showSaveDialog(defaultPath)

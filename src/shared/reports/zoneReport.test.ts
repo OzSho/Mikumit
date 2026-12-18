@@ -196,9 +196,7 @@ describe('buildZoneReportJson', () => {
   })
 
   it('throws a domain error key for a missing zone', () => {
-    expect(() => buildZoneReportJson(makeProject(), 'missing')).toThrow(
-      'reports.zoneNotFound'
-    )
+    expect(() => buildZoneReportJson(makeProject(), 'missing')).toThrow('reports.zoneNotFound')
   })
 })
 

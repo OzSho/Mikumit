@@ -12,7 +12,9 @@ describe('assignmentWindows', () => {
       valid: true,
       days: undefined
     })
-    expect(canonicalizeTimeWindow({ startMinute: 480, endMinute: 840, days: [0, 1, 2, 3, 4, 5, 6] })).toEqual({
+    expect(
+      canonicalizeTimeWindow({ startMinute: 480, endMinute: 840, days: [0, 1, 2, 3, 4, 5, 6] })
+    ).toEqual({
       startMinute: 480,
       endMinute: 840
     })
@@ -39,9 +41,7 @@ describe('assignmentWindows', () => {
     expect(canonicalizeDays([1, 1])).toEqual({ valid: false, error: 'duplicateDays' })
     expect(canonicalizeDays([7])).toEqual({ valid: false, error: 'invalidDay' })
     expect(validateTimeWindow({ startMinute: 0, endMinute: 0, days: [] })).toBe('emptyDays')
-    expect(validateTimeWindow({ startMinute: 0, endMinute: 0, days: [1, 1] })).toBe(
-      'duplicateDays'
-    )
+    expect(validateTimeWindow({ startMinute: 0, endMinute: 0, days: [1, 1] })).toBe('duplicateDays')
   })
 
   it('requires at least one window', () => {

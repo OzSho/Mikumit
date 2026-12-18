@@ -107,7 +107,11 @@ function makeType(id: string, overrides: Partial<ShelterType> = {}): ShelterType
   }
 }
 
-function makeNode(id: string, parentId: string | null = null, overrides: Partial<MapNode> = {}): MapNode {
+function makeNode(
+  id: string,
+  parentId: string | null = null,
+  overrides: Partial<MapNode> = {}
+): MapNode {
   return {
     id,
     parentId,
@@ -253,7 +257,11 @@ describe('planMerge', () => {
     local.settings = { ...local.settings, walkSpeedMps: 1.3, fallbackAlertSeconds: 60 }
 
     const incoming = emptyProject()
-    incoming.meta = { name: 'נכנס', createdAt: '2025-01-01T00:00:00.000Z', updatedAt: '2025-01-02T00:00:00.000Z' }
+    incoming.meta = {
+      name: 'נכנס',
+      createdAt: '2025-01-01T00:00:00.000Z',
+      updatedAt: '2025-01-02T00:00:00.000Z'
+    }
     incoming.settings = { ...incoming.settings, walkSpeedMps: 9, fallbackAlertSeconds: 5 }
 
     const plan = planMerge(local, incoming)

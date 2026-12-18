@@ -34,10 +34,7 @@ function shelter(id: ID, typeId: ID, mapNodeId: ID, label?: string): Shelter {
   }
 }
 
-function util(
-  shelterId: ID,
-  overrides: Partial<ShelterUtilization> = {}
-): ShelterUtilization {
+function util(shelterId: ID, overrides: Partial<ShelterUtilization> = {}): ShelterUtilization {
   return {
     shelterId,
     capacityPeople: 100,
@@ -149,9 +146,7 @@ describe('filterShelters', () => {
 
   it('picks full shelters matching overcapacity OR fullAtAllTimes', () => {
     expect(
-      filterShelters(shelters, utilizations, { ...baseOptions, full: true }).map(
-        (item) => item.id
-      )
+      filterShelters(shelters, utilizations, { ...baseOptions, full: true }).map((item) => item.id)
     ).toEqual(['full-over', 'full-all'])
   })
 
@@ -174,9 +169,7 @@ describe('filterShelters', () => {
   })
 
   it('hides shelters with missing utilization when a filter is active', () => {
-    expect(
-      filterShelters(shelters, {}, { ...baseOptions, full: true })
-    ).toEqual([])
+    expect(filterShelters(shelters, {}, { ...baseOptions, full: true })).toEqual([])
     expect(filterShelters(shelters, {}, baseOptions)).toHaveLength(4)
   })
 

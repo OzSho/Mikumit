@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyProject } from '../data/createEmptyProject'
-import type { Assignment, CoverageZone, Group, MapNode, ProjectData, Shelter } from '../domain/types'
-import {
-  canDeleteMapNode,
-  deleteMapNodeSubtree,
-  planDeleteMapNode
-} from './deleteMapNode'
+import type {
+  Assignment,
+  CoverageZone,
+  Group,
+  MapNode,
+  ProjectData,
+  Shelter
+} from '../domain/types'
+import { canDeleteMapNode, deleteMapNodeSubtree, planDeleteMapNode } from './deleteMapNode'
 
 function makeNode(id: string, parentId: string | null, depth: number): MapNode {
   const kinds = ['place', 'area', 'building', 'custom'] as const

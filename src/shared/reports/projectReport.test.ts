@@ -3,21 +3,23 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createEmptyProject } from '../data/createEmptyProject'
+import type { ProjectData } from '../domain/types'
 import { LocalJsonAdapter } from '../data/localJsonAdapter'
 import { reportStrings } from './reportStrings'
-import {
-  buildProjectReport,
-  buildProjectReportHtml,
-  buildProjectReportJson
-} from './projectReport'
+import { buildProjectReport, buildProjectReportHtml, buildProjectReportJson } from './projectReport'
 
-function makeProject() {
+function makeProject(): ProjectData {
   const project = createEmptyProject()
   project.meta.name = 'פרויקט <בדיקה> & "מיוחד"'
   project.shelters = [{ id: 's1' } as never, { id: 's2' } as never]
   project.groups = [{ id: 'g1' } as never, { id: 'g2' } as never, { id: 'g3' } as never]
   project.coverageZones = [{ id: 'z1' } as never]
-  project.assignments = [{ id: 'a1' } as never, { id: 'a2' } as never, { id: 'a3' } as never, { id: 'a4' } as never]
+  project.assignments = [
+    { id: 'a1' } as never,
+    { id: 'a2' } as never,
+    { id: 'a3' } as never,
+    { id: 'a4' } as never
+  ]
   return project
 }
 

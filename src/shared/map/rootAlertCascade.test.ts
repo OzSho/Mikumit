@@ -25,11 +25,7 @@ function node(id: string, parentId: string | null, depth: number, alert?: number
   }
 }
 
-function shelter(
-  id: string,
-  mapNodeId: string,
-  overrides: Partial<Shelter> = {}
-): Shelter {
+function shelter(id: string, mapNodeId: string, overrides: Partial<Shelter> = {}): Shelter {
   return {
     id,
     typeId: 'rehavam',
