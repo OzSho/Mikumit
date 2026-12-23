@@ -3,7 +3,8 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { computeDataDirs } from './data/paths'
-import { registerDataIpc, registerMapIpc, registerMapSourceIpc } from './data/ipc'
+import { registerDataIpc, registerMapIpc, registerVectorPacksIpc } from './data/ipc'
+import { registerGlyphIpc } from './data/glyphs'
 import { registerImportIpc, registerProjectFolderExportIpc } from './import/ipc'
 import { registerReportIpc } from './reports/ipc'
 import { registerCloseFlush } from './closeHandshake'
@@ -44,6 +45,16 @@ function createWindow(adapter: RepositoryAdapter): void {
   }
 }
 
+// WebGL2 is blocked by Chromium's GPU blocklist on some Linux machines (seen
+// on Linux Mint) and Chromium >=137 removed the automatic SwiftShader fallback.
+// ignore-gpu-blocklist skips the preemptive blocklist refusal, and
+// enable-unsafe-swiftshader restores the software WebGL2 fallback. The app only
+// loads local content, so software rendering is an acceptable Linux fallback.
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('ignore-gpu-blocklist')
+  app.commandLine.appendSwitch('enable-unsafe-swiftshader')
+}
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
@@ -64,7 +75,12 @@ app.whenReady().then(async () => {
     const location = await adapter.getLocation() // force early failure if both unwritable
     registerDataIpc(adapter)
     registerMapIpc(adapter)
-    registerMapSourceIpc(adapter)
+    registerVectorPacksIpc(adapter)
+    registerGlyphIpc(() =>
+      app.isPackaged
+        ? join(process.resourcesPath, 'glyphs')
+        : join(app.getAppPath(), 'resources', 'glyphs')
+    )
     registerReportIpc()
     registerImportIpc(adapter)
     registerProjectFolderExportIpc(adapter)

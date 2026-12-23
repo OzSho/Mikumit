@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react'
 import type { ID, ProjectData } from '../../../shared/domain/types'
+import type { PackListEntry } from '../../../shared/data/vectorPacksTypes'
+import { bboxExtendsOutsidePack } from '../../../shared/map/vector/bboxSelection'
 import { childrenOf } from '../../../shared/map/treePaths'
 import { he } from '../i18n/he'
 import { useMapStore } from '../stores/mapStore'
+import { useProjectStore } from '../stores/projectStore'
 import { useImageObjectUrl } from './useImageObjectUrl'
 
 export interface TreePanelProps {
@@ -10,8 +14,8 @@ export interface TreePanelProps {
   onNavigate: (nodeId: ID) => void
 }
 
-function NodeThumbnail({ src }: { src: string }): React.JSX.Element {
-  const { url } = useImageObjectUrl(src)
+function NodeThumbnail({ src }: { src?: string }): React.JSX.Element {
+  const { url } = useImageObjectUrl(src ?? null)
   if (url === null) {
     return <span className="tree-thumb tree-thumb-empty" aria-hidden="true" />
   }
@@ -25,6 +29,29 @@ export function TreePanel({
 }: TreePanelProps): React.JSX.Element {
   const collapsedNodeIds = useMapStore((state) => state.collapsedNodeIds)
   const toggleNodeCollapsed = useMapStore((state) => state.toggleNodeCollapsed)
+  const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
+  const removeInvalidMapNode = useProjectStore((state) => state.removeInvalidMapNode)
+  const [packs, setPacks] = useState<PackListEntry[] | null>(null)
+  const vectorPackKey = project.mapNodes
+    .map((node) => node.vector?.packId ?? '')
+    .filter((value) => value !== '')
+    .join(',')
+
+  useEffect(() => {
+    if (vectorPackKey === '') return
+    let active = true
+    window.shelterApi
+      .listPacks()
+      .then((result) => {
+        if (active) setPacks(result.packs)
+      })
+      .catch(() => {
+        if (active) setPacks([])
+      })
+    return () => {
+      active = false
+    }
+  }, [vectorPackKey])
 
   const renderNodes = (parentId: ID | null): React.JSX.Element[] =>
     childrenOf(project.mapNodes, parentId).map((node) => {
@@ -56,7 +83,21 @@ export function TreePanel({
               onClick={() => onNavigate(node.id)}
             >
               <span className={`tree-kind-dot tree-kind-${node.kind}`} aria-hidden="true" />
-              <NodeThumbnail src={node.image.src} />
+              <NodeThumbnail src={node.image?.src} />
+              {node.vector !== undefined &&
+              bboxExtendsOutsidePack(
+                node.vector.bounds,
+                packs?.find((pack) => pack.packId === node.vector?.packId)?.header.bounds ??
+                  null
+              ) ? (
+                <span
+                  className="tree-warning"
+                  title={he.map.vectorMap.outsidePackWarning}
+                  aria-label={he.map.vectorMap.outsidePackWarning}
+                >
+                  ⚠
+                </span>
+              ) : null}
               <span className="tree-row-name">{node.name}</span>
               <span className="tree-row-kind">{he.map.kind[node.kind]}</span>
             </button>
@@ -69,7 +110,26 @@ export function TreePanel({
   return (
     <section className="tree-panel" aria-label={he.map.tree.title}>
       <h2 className="tree-title">{he.map.tree.title}</h2>
-      <div className="tree-list">{renderNodes(null)}</div>
+      <div className="tree-list">
+        {renderNodes(null)}
+        {invalidMapNodes.map((entry) => (
+          <div key={entry.key} className="tree-node tree-invalid-node">
+            <div className="tree-node-row">
+              <span className="tree-invalid-badge">{he.map.invalidNodes.badge}</span>
+              <span className="tree-row-name">
+                {entry.name ?? entry.id ?? he.map.invalidNodes.unknownName}
+              </span>
+              <button
+                type="button"
+                className="tree-invalid-delete"
+                onClick={() => removeInvalidMapNode(entry.key)}
+              >
+                {he.map.invalidNodes.delete}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

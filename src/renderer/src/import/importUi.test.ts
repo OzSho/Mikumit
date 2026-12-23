@@ -96,7 +96,7 @@ describe('validateFolderImport', () => {
     })
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.data.mapNodes[0].image.src).toBe(SRC_1)
+      expect(result.data.mapNodes[0].image?.src).toBe(SRC_1)
       expect(result.mapsFiles).toEqual([`${UUID_1}.png`, 'extra-image.jpg'])
     }
   })

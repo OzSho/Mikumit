@@ -1,12 +1,15 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { dirname, isAbsolute } from 'node:path'
+import type { OpenDialogOptions } from 'electron'
 import type { RepositoryAdapter } from '../../shared/data/adapter'
 import { isImageExtension, isValidImageSrc } from '../../shared/data/imagePath'
 import {
-  readMapSourceConfig,
-  validateMapSourceConfig,
-  writeMapSourceConfig
-} from '../../shared/data/mapSourceConfig'
+  deletePack,
+  getPackTile,
+  importPack,
+  isValidPackId,
+  listPacks
+} from '../../shared/data/vectorPacks'
 import type { ProjectData } from '../../shared/domain/types'
 import { createImageStore, type ImageStore } from './imageStore'
 
@@ -78,28 +81,66 @@ export function registerMapIpc(adapter: RepositoryAdapter, store?: ImageStore): 
   })
 }
 
-export function registerMapSourceIpc(adapter: RepositoryAdapter): void {
-  ipcMain.handle('mapSource:read', async () => {
-    const dir = dirname((await adapter.getLocation()).path)
-    const config = await readMapSourceConfig(dir)
-    return { config }
+const OPEN_PACK_FILTERS: OpenDialogOptions['filters'] = [
+  { name: 'PMTiles', extensions: ['pmtiles'] }
+]
+
+async function resolveDataDir(adapter: RepositoryAdapter): Promise<string> {
+  return dirname((await adapter.getLocation()).path)
+}
+
+export function registerVectorPacksIpc(adapter: RepositoryAdapter): void {
+  ipcMain.handle('packs:list', async () => {
+    const dataDir = await resolveDataDir(adapter)
+    return { packs: await listPacks(dataDir) }
   })
 
-  ipcMain.handle('mapSource:write', async (event, payload: unknown) => {
+  ipcMain.handle('packs:pickAndImport', async (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    const options: OpenDialogOptions = {
+      title: 'בחירת חבילת מפות',
+      properties: ['openFile'],
+      filters: OPEN_PACK_FILTERS
+    }
+    const result =
+      owner !== null && owner !== undefined
+        ? await dialog.showOpenDialog(owner, options)
+        : await dialog.showOpenDialog(options)
+    if (result.canceled || result.filePaths.length === 0) return null
+    const dataDir = await resolveDataDir(adapter)
+    return importPack(dataDir, result.filePaths[0])
+  })
+
+  ipcMain.handle('packs:delete', async (event, packId: unknown) => {
     void event
-    if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-      return { saved: false, error: 'mapSource.invalidConfig' }
-    }
-    const validation = validateMapSourceConfig((payload as { config?: unknown }).config)
-    if (!validation.ok) {
-      return { saved: false, error: 'mapSource.invalidConfig' }
-    }
+    if (!isValidPackId(packId)) return { error: 'packs.invalidPackId' }
     try {
-      const dir = dirname((await adapter.getLocation()).path)
-      await writeMapSourceConfig(dir, validation.config)
-      return { saved: true }
-    } catch {
-      return { saved: false, error: 'mapSource.writeFailed' }
+      const dataDir = await resolveDataDir(adapter)
+      const loaded = await adapter.loadAll()
+      const referenced = loaded.data?.mapNodes.some(
+        (node) => (node as { vector?: { packId?: string } }).vector?.packId === packId
+      )
+      if (referenced === true) return { error: 'packs.inUse' }
+      await deletePack(dataDir, packId)
+      return { deleted: true }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (message === 'packs.notFound') return { error: 'packs.notFound' }
+      return { error: 'packs.deleteFailed' }
     }
   })
+
+  ipcMain.handle(
+    'packs:getTile',
+    async (event, packId: unknown, z: unknown, x: unknown, y: unknown) => {
+      void event
+      if (!isValidPackId(packId)) throw new RangeError('packs.invalidPackId')
+      if (typeof z !== 'number' || typeof x !== 'number' || typeof y !== 'number') {
+        throw new RangeError('packs.invalidTile')
+      }
+      const dataDir = await resolveDataDir(adapter)
+      const data = await getPackTile(dataDir, packId, z, x, y)
+      return { data }
+    }
+  )
 }

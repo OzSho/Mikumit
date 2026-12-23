@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyProject } from '../data/createEmptyProject'
-import type { CoverageZone, Group, ID, Shelter, ShelterType } from '../domain/types'
+import type { CoverageZone, Group, ID, MapNode, Shelter, ShelterType } from '../domain/types'
 import {
   createCustomPolygonShelter,
   createGroupAt,
@@ -20,6 +20,51 @@ const typesById: Record<ID, ShelterType> = Object.fromEntries(
 )
 const settings = project.settings
 
+const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'
+const BOUNDS = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+const KINDS = ['place', 'area', 'building', 'custom'] as const
+
+function imageAlertNode(
+  id: string,
+  alert?: number,
+  parentId: string | null = null,
+  depth = 0
+): MapNode {
+  return {
+    id,
+    parentId,
+    name: id,
+    kind: KINDS[depth],
+    depth,
+    image: {
+      src: 'maps/00000000-0000-0000-0000-000000000000.png',
+      widthPx: 100,
+      heightPx: 100
+    },
+    calibration: { pixelsPerMeter: 10 },
+    ...(alert !== undefined ? { defaultAlertSeconds: alert } : {})
+  }
+}
+
+function vectorAlertNode(
+  id: string,
+  alert?: number,
+  parentId: string | null = null,
+  depth = 0
+): MapNode {
+  return {
+    id,
+    parentId,
+    name: id,
+    kind: KINDS[depth],
+    depth,
+    vector: { packId: PACK_ID, bounds: BOUNDS },
+    ...(alert !== undefined ? { defaultAlertSeconds: alert } : {})
+  }
+}
+
+const imageRoot90 = [imageAlertNode('root', 90)]
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -34,7 +79,7 @@ describe('createShelterAt', () => {
       type: typesById.rehavam,
       at: { x: 12.5, y: -4 },
       mapNodeId: 'building-1',
-      rootAlertSeconds: 90,
+      mapNodes: [imageAlertNode('root', 90), imageAlertNode('building-1', undefined, 'root', 1)],
       settings
     })
 
@@ -60,6 +105,7 @@ describe('createShelterAt', () => {
       type: typesById.rehavam,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [imageAlertNode('node')],
       settings
     })
 
@@ -84,6 +130,7 @@ describe('createShelterAt', () => {
       type: customType,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       settings
     })
 
@@ -105,6 +152,7 @@ describe('createShelterAt', () => {
       type: rectType,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       settings
     })
 
@@ -134,6 +182,7 @@ describe('createShelterAt', () => {
         type: polygonType,
         at: { x: 0, y: 0 },
         mapNodeId: 'node',
+        mapNodes: [],
         settings
       })
     ).toThrow(RangeError)
@@ -144,6 +193,7 @@ describe('createShelterAt', () => {
         type: polygonType,
         at: { x: 0, y: 0 },
         mapNodeId: 'node',
+        mapNodes: [],
         settings
       })
     ).toThrow('placement.missingDefaultAreaM2')
@@ -155,6 +205,7 @@ describe('createShelterAt', () => {
       type: typesById.rehavam,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       settings
     })
     const b = createShelterAt({
@@ -162,9 +213,85 @@ describe('createShelterAt', () => {
       type: typesById.rehavam,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       settings
     })
     expect(a.id).not.toBe(b.id)
+  })
+
+  it('uses the image root default for a shelter on the root', () => {
+    const shelter = createShelterAt({
+      typeId: 'rehavam',
+      type: typesById.rehavam,
+      at: { x: 0, y: 0 },
+      mapNodeId: 'root',
+      mapNodes: imageRoot90,
+      settings
+    })
+
+    expect(shelter.alertSeconds).toBe(90)
+    expect(shelter.radiusMeters).toBeCloseTo(93.6, 10)
+  })
+
+  it('uses a vector area default (90) when the root has none', () => {
+    const nodes = [vectorAlertNode('root'), vectorAlertNode('area', 90, 'root', 1)]
+    const shelter = createShelterAt({
+      typeId: 'rehavam',
+      type: typesById.rehavam,
+      at: { x: 0, y: 0 },
+      mapNodeId: 'area',
+      mapNodes: nodes,
+      settings
+    })
+
+    expect(shelter.alertSeconds).toBe(90)
+  })
+
+  it('uses a vector area default (60) when the root has none', () => {
+    const nodes = [vectorAlertNode('root'), vectorAlertNode('area', 60, 'root', 1)]
+    const shelter = createShelterAt({
+      typeId: 'rehavam',
+      type: typesById.rehavam,
+      at: { x: 0, y: 0 },
+      mapNodeId: 'area',
+      mapNodes: nodes,
+      settings
+    })
+
+    expect(shelter.alertSeconds).toBe(60)
+    expect(shelter.radiusMeters).toBeCloseTo(62.4, 10)
+  })
+
+  it('falls back to settings.fallbackAlertSeconds on a vector root with no defaults', () => {
+    const nodes = [vectorAlertNode('root')]
+    const shelter = createShelterAt({
+      typeId: 'rehavam',
+      type: typesById.rehavam,
+      at: { x: 0, y: 0 },
+      mapNodeId: 'root',
+      mapNodes: nodes,
+      settings
+    })
+
+    expect(shelter.alertSeconds).toBe(60)
+  })
+
+  it('uses the nearest vector building default over an area default', () => {
+    const nodes = [
+      vectorAlertNode('root'),
+      vectorAlertNode('area', 90, 'root', 1),
+      vectorAlertNode('building', 60, 'area', 2)
+    ]
+    const shelter = createShelterAt({
+      typeId: 'rehavam',
+      type: typesById.rehavam,
+      at: { x: 0, y: 0 },
+      mapNodeId: 'building',
+      mapNodes: nodes,
+      settings
+    })
+
+    expect(shelter.alertSeconds).toBe(60)
   })
 })
 
@@ -292,6 +419,7 @@ describe('nextFreeNumber / nextShelterNumber', () => {
       type: tmpType,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       label: `${typeName} ${nextShelterNumber(existing, typeName)}`,
       settings
     })
@@ -300,6 +428,7 @@ describe('nextFreeNumber / nextShelterNumber', () => {
       type: tmpType,
       at: { x: 0, y: 0 },
       mapNodeId: 'node',
+      mapNodes: [],
       label: `${typeName} ${nextShelterNumber([...existing, first], typeName)}`,
       settings
     })
@@ -326,7 +455,7 @@ describe('createCustomPolygonShelter (M11)', () => {
       points,
       mapNodeId: 'node-1',
       capacityPeople: 100,
-      rootAlertSeconds: 90,
+      mapNodes: [imageAlertNode('node-1', 90)],
       settings,
       label: 'פוליגון מותאם 1'
     })
@@ -368,6 +497,7 @@ describe('createCustomPolygonShelter (M11)', () => {
       ],
       mapNodeId: 'node',
       capacityPeople: 10,
+      mapNodes: [],
       settings,
       label: 'פוליגון מותאם 1'
     })
@@ -386,6 +516,7 @@ describe('createCustomPolygonShelter (M11)', () => {
         ],
         mapNodeId: 'node',
         capacityPeople: 1,
+        mapNodes: [],
         settings,
         label: 'x'
       })
@@ -403,6 +534,7 @@ describe('createCustomPolygonShelter (M11)', () => {
       type: polygonType,
       points,
       mapNodeId: 'node',
+      mapNodes: [],
       settings,
       label: 'x'
     }

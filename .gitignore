@@ -25,7 +25,9 @@ Thumbs.db
 /shelter-data.json.*
 /maps/
 /source.json
-/map-source.json
+
+# Vector map packs
+*.pmtiles
 
 # Backups
 *.bak

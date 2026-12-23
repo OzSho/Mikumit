@@ -1,5 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { he } from './i18n/he'
+import { resolveAppVersion } from './appVersion'
+import { AboutDialog } from './dialogs/AboutDialog'
 import { MapEmptyState } from './map/MapEmptyState'
 import { MapWorkspace } from './map/MapWorkspace'
 import { useMapStore } from './stores/mapStore'
@@ -11,6 +13,8 @@ function App(): React.JSX.Element {
   const error = useProjectStore((state) => state.error)
   const location = useProjectStore((state) => state.location)
   const activeNodeId = useMapStore((state) => state.activeNodeId)
+  const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   useEffect(() => {
     void useProjectStore.getState().load()
@@ -62,15 +66,20 @@ function App(): React.JSX.Element {
         </button>
       </div>
     )
-  } else if (project === null || project.mapNodes.length === 0) {
-    content = <MapEmptyState />
+  } else if (project === null || (project.mapNodes.length === 0 && invalidMapNodes.length === 0)) {
+    content = <MapEmptyState onOpenAbout={() => setAboutOpen(true)} />
   } else {
-    content = <MapWorkspace />
+    content = <MapWorkspace onOpenAbout={() => setAboutOpen(true)} />
   }
 
   return (
     <div className="app-root">
       {content}
+      <AboutDialog
+        open={aboutOpen}
+        version={resolveAppVersion()}
+        onClose={() => setAboutOpen(false)}
+      />
       {import.meta.env.DEV && devNotes.length > 0 ? (
         <div className="dev-corner" dir="ltr">
           {devNotes.map((note) => (

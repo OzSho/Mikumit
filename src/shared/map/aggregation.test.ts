@@ -210,3 +210,82 @@ describe('positionForAggregation', () => {
     expect(positionForAggregation({ x: 0, y: 0 }, 'a', 'root', [cycleA, cycleB])).toBeNull()
   })
 })
+
+
+describe('vector map node aggregation frames', () => {
+  const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'
+  const BOUNDS = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+  const vectorRoot: MapNode = {
+    id: 'v-root',
+    parentId: null,
+    name: 'vector root',
+    kind: 'place',
+    depth: 0,
+    vector: { packId: PACK_ID, bounds: BOUNDS }
+  }
+  const vectorChild: MapNode = {
+    id: 'v-child',
+    parentId: 'v-root',
+    name: 'vector child',
+    kind: 'area',
+    depth: 1,
+    vector: {
+      packId: PACK_ID,
+      bounds: { north: 32.086, south: 32.084, east: 34.785, west: 34.78 }
+    },
+    anchorOnParent: { x: 50, y: 60 }
+  }
+  const imageChild: MapNode = {
+    id: 'i-child',
+    parentId: 'v-child',
+    name: 'image child',
+    kind: 'building',
+    depth: 2,
+    image: { src: SRC, widthPx: 100, heightPx: 100 },
+    calibration: { pixelsPerMeter: 10 },
+    anchorOnParent: { x: 7, y: 8 }
+  }
+  const vectorUnderImage: MapNode = {
+    id: 'v-under-image',
+    parentId: 'root',
+    name: 'vector under image',
+    kind: 'area',
+    depth: 1,
+    vector: { packId: PACK_ID, bounds: BOUNDS },
+    anchorOnParent: { x: 11, y: 12 }
+  }
+
+  it('treats valid vector nodes as metered for aggregation', () => {
+    expect(isCalibratedMapNode(vectorRoot)).toBe(true)
+    expect(isCalibratedMapNode(vectorChild)).toBe(true)
+  })
+
+  it('works for vector -> vector', () => {
+    expect(positionInFrame({ x: 1, y: 2 }, 'v-child', 'v-root', [vectorRoot, vectorChild])).toEqual(
+      { x: 51, y: 62 }
+    )
+    expect(
+      positionForAggregation({ x: 1, y: 2 }, 'v-child', 'v-root', [vectorRoot, vectorChild])
+    ).toEqual({ x: 51, y: 62 })
+  })
+
+  it('works for vector -> image chains', () => {
+    const nodesWithImage = [root, vectorUnderImage]
+    expect(
+      positionInFrame({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)
+    ).toEqual({ x: 12, y: 14 })
+    expect(
+      positionForAggregation({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)
+    ).toEqual({ x: 12, y: 14 })
+  })
+
+  it('works for image -> vector chains', () => {
+    const nodesWithMixed = [vectorRoot, vectorChild, imageChild]
+    expect(
+      positionInFrame({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)
+    ).toEqual({ x: 58, y: 70 })
+    expect(
+      positionForAggregation({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)
+    ).toEqual({ x: 58, y: 70 })
+  })
+})

@@ -169,8 +169,14 @@ export interface MapNode {
   kind: MapNodeKind;
   /** 0 = root/place, 1 = area, 2 = building, 3 = detail. Max 3. */
   depth: number;
-  image: MapImage;
-  calibration: MapCalibration;
+  /** Image map nodes require both image and calibration. */
+  image?: MapImage;
+  calibration?: MapCalibration;
+  /** Vector map nodes require vector and have no image/calibration. */
+  vector?: {
+    packId: string;
+    bounds: { north: number; south: number; east: number; west: number };
+  };
   /** Top-left of this image, in meters, in the parent node's frame. */
   anchorOnParent?: Point2D;
   /** Root nodes only, offline mode. */

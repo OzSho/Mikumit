@@ -1,4 +1,4 @@
-import { isValidImageSrc } from '../data/imagePath'
+import { validateMapNodeSource } from '../map/vector/vectorNodes'
 import { SCHEMA_VERSION, type ProjectData } from '../domain/types'
 
 export type ImportValidationResult =
@@ -40,11 +40,18 @@ function validateEntityArray(field: EntityArrayField, items: unknown[], errors: 
     }
 
     if (field === 'mapNodes') {
-      const image = item.image
-      const src = isPlainObject(image) ? image.src : undefined
-      if (typeof src !== 'string' || !isValidImageSrc(src)) {
+      const validation = validateMapNodeSource(item)
+      if (!validation.ok) {
         const label = typeof id === 'string' && id.length > 0 ? id : String(index)
-        errors.push(`כתובת התמונה במפה ${label} אינה תקינה`)
+        if (validation.errors.includes('mapNode.invalidVector')) {
+          errors.push(`חבילת המפה במפה ${label} אינה תקינה`)
+        } else if (validation.errors.includes('mapNode.multipleSources')) {
+          errors.push(`המפה ${label} מגדירה גם תמונה וגם מפה וקטורית`)
+        } else if (validation.errors.includes('mapNode.invalidImageCalibration')) {
+          errors.push(`כיול המפה ${label} אינו תקין`)
+        } else {
+          errors.push(`כתובת התמונה במפה ${label} אינה תקינה`)
+        }
       }
     }
   }

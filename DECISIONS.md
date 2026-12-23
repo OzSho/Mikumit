@@ -1197,3 +1197,410 @@ Main resolves the config directory from `adapter.getLocation().path` on
 each call and validates the payload with the shared validator (http/https
 server URL, non-empty layer and token). Existing M3/M4/M7/M8 channels are
 unchanged. Status: accepted.
+
+## D115 — M12 fully removed (superseded by M15 vector map nodes)
+
+The M12 WMTS settings surface is removed from the product: renderer
+settings components and tests, `MapSource*` shared modules/IPC/preload
+methods, shared WMTS tile math/tests, settings gear entry, `he.settings`
+strings, WMTS CSS, README WMTS docs, and the `/map-source.json`
+`.gitignore` entry. `DECISIONS.md` history (D108–D114) is retained
+append-only. `src/shared/domain/types.ts` needed no removal because M12
+stored its config in `map-source.json`; baseline settings fields remain
+frozen. Existing `map-source.json` files on disk are left untouched.
+Status: accepted.
+
+## D116 — M15 vector packs and user-picker import
+
+Vector packs are imported only through an Electron file picker filtered
+to `.pmtiles`; there is no in-app download or CDN fetch. Packs live in
+`<dataDir>/packs/<packId>.pmtiles` where `<dataDir>` is the same directory
+as `shelter-data.json` and `packId` is a generated UUID. Source files are
+copied atomically (temp + rename) and never modified. `packs/index.json`
+stores `{ schemaVersion: 1, packs: { "<uuid>": { fileName, importedAt,
+sizeBytes, header } } }`; list falls back to `<uuid>.pmtiles` and re-reads
+the header when an index entry is absent. `deletePack` removes file and
+index entry; the IPC delete handler blocks while a persisted map node
+references the pack. No `vector.fileName` was added to `types.ts`.
+Status: accepted.
+
+## D117 — MapNode additive optional fields and source rules
+
+`MapNode.image` and `MapNode.calibration` are now optional and a new
+optional `vector` field carries `{ packId, bounds: { north, south, east,
+west } }`. Exactly one of (image + valid calibration) or (valid vector
+with UUID packId and valid bounds) is required per node. `schemaVersion`
+stays 1 and existing image nodes load unchanged. Import validation (M8)
+is strict and rejects malformed/ambiguous nodes with Hebrew errors. Load
+validation is tolerant: shape-invalid nodes are removed from the loaded
+project and kept in a session-only quarantine list with red tree badges,
+a delete action, and a one-time Hebrew notice dialog; they are not
+persisted back on save. Missing packs are valid-but-unavailable nodes
+(missing-pack placeholder + warning), not quarantine entries. Status:
+accepted.
+
+## D118 — Vector local meter frame
+
+A vector node's local meter frame has origin at its bounds northwest
+corner, x increasing east, y increasing south. Reference latitude is
+`(north + south) / 2`; conversion uses `metersPerDegreeLat() = 111132`
+and `metersPerDegreeLon(refLat) = 111320 * cos(refLat)` exclusively in
+`src/shared/map/vector/geoFrame.ts`. Bounds require `north > south`,
+`east > west`, finite coordinates, latitude `[-90, 90]`, longitude
+`[-180, 180]`; antimeridian-crossing bounds are unsupported. All
+entity/domain functions continue in local meters unchanged. Status:
+accepted.
+
+## D119 — Viewport source of truth is MapLibre
+
+For vector nodes MapLibre's center/zoom is authoritative and the SVG
+viewport `{ tx, ty, scale }` is derived from it on move/zoom/resize;
+SVG layers follow. Conversions live only in
+`src/shared/map/vector/viewportBridge.ts` using MapLibre's 512 CSS px
+world-at-zoom-0 convention; see plan formulas and roundtrip tests.
+Explicit initial mount, fit, cache restore and pane changes call
+`jumpTo`; map-driven updates do not loop back. The local equirectangular
+frame differs from Web Mercator by ~0.17% in axial scale for the approved
+≤10 km area; accepted for M15 and documented in tests. SVG overlay stays
+above the MapLibre canvas, transparent, with pointer-events routing so
+MapLibre handles pan/zoom while entities and tools remain interactive.
+Status: accepted.
+
+## D120 — Protomaps style and M15 scope
+
+M15 targets the Protomaps vector-tile schema with a bundled minimal
+offline MapLibre style (`background`, `earth`, `landuse`, `water`,
+`buildings`, `roads`): no glyphs, no sprites, no symbol layers, no
+network requests. Labels are deferred to M16. MapLibre rotation/pitch
+are disabled; double-click zoom is disabled for drawing parity; pan is
+enabled only for the pan tool. Status: accepted.
+
+## D121 — Four pack IPC channels and Node-side PMTiles reading
+
+Exactly four new channels are added: `packs:list` → `{ packs }`,
+`packs:pickAndImport` → `{ packId, copiedTo } | null`,
+`packs:delete(packId)` → `{ deleted: true } | { error }`, and
+`packs:getTile(packId, z, x, y)` → `{ data: Uint8Array }`. Main reads and
+decompresses tiles using the `pmtiles` Node API from
+`<dataDir>/packs/<uuid>.pmtiles` with packId UUID and integer tile
+validation. The renderer registers the lazy MapLibre protocol
+`mikumit-tiles://{packId}/{z}/{x}/{y}` that routes to `packs:getTile`;
+the renderer never reads PMTiles files or headers itself. Header data
+flows through `packs:list`. Status: accepted.
+
+## D122 — Pack validation requires MVT
+
+Pack headers are validated on import and listing. `tileType` must be MVT
+(`1`); image/raster PMTiles packs are rejected at import with a Hebrew
+error. Corrupt/invalid files are rejected without copying. Status:
+accepted.
+
+## D123 — Area picker warnings and child crop bounds
+
+The vector root picker warns (yellow, never blocks) when bbox width or
+height exceeds 10 km, and warns live when a manually entered bbox
+partially extends outside the selected pack bounds
+(`האזור הזה מחוץ למפה שבחרת — ייתכן שהמפה תיראה ריקה`); tree nodes show
+a subtle warning icon for outside-pack bboxes. Preview center comes from
+pack header bounds fit (fallback Tel Aviv 32.0853/34.7818 at zoom 9);
+bbox drag plus editable 6-decimal lat/lng fields are both supported.
+Child crop flow drags on the parent view, clamps to parent bounds,
+converts via `geoFrame.metersToLonLat`, sets `anchorOnParent` to the NW
+corner in parent meters, and inherits the same packId. Vector child
+default names reuse depth prefixes with `nextFreeNumber` gap-fill; root
+vector names use `מפה וקטורית ${n}`. Status: accepted.
+
+## D124 — Bounds clipping, MapLibre lifecycle, and attribution
+
+Vector tile rendering is visually dimmed outside the node bounds with
+an SVG even-odd mask plus a non-scaling border outline; no `maxBounds`
+restriction. MapLibre is destroyed/recreated with `map.remove()` when
+leaving a vector node or changing pack/bounds, and the renderer dynamic-
+imports MapLibre (JS + CSS) only when vector UI is active; main
+dynamic-imports `pmtiles`. Attribution is the fixed English
+`© OpenStreetMap contributors`, rendered as a plain non-interactive
+overlay (`dir="ltr"`, bottom-left in RTL via logical inset) only when a
+vector node is active (and in the preview dialog); MapLibre's built-in
+attribution control is disabled and we never hide/move it. Status:
+accepted.
+
+## D125 — Vector children, meter-frame aggregation, and dependencies
+
+Vector children exist for organization and focused sub-areas; sharpness
+comes from the vector pack, not children. Children render in the parent
+as rectangles derived through `geoFrame`, remain draggable via the
+existing anchor mechanism, and `positionInFrame` /
+`positionForAggregation` work across vector→vector, vector→image, and
+image→vector chains (tests added). `isCalibratedMapNode` treats valid
+vector nodes as metered; `canAddChild` allows vector parents subject to
+depth limit. Added only `maplibre-gl@^6.23.1` and `pmtiles@^4.5.0`
+(BSD-3-Clause, MIT-compatible), recorded in `THIRD_PARTY_NOTICES.md`.
+`.gitignore` gains defensive `*.pmtiles`; no packs/ directory is
+committed and mock packs live under `$TMPDIR`. Status: accepted.
+
+## D126 — Electron main enables WebGL2 on Linux
+
+`src/main/index.ts` appends `ignore-gpu-blocklist` and
+`enable-unsafe-swiftshader` before `app.whenReady()`, scoped to Linux
+(`process.platform === 'linux'`). Both are needed: the first skips
+Chromium's preemptive GPU blocklist refusal (observed on Linux Mint), and
+the second restores the software SwiftShader WebGL2 fallback removed in
+Chromium >=137. The app only loads local content, so software rendering
+is acceptable. Linux-only keeps Windows GPU behavior unchanged; the
+platform check is trivial. Status: accepted.
+
+## D127 — Vector map no-WebGL2 product state
+
+`VectorMapLayer` probes `document.createElement('canvas').getContext('webgl2')`
+via the pure `isWebgl2Available(probe?)` helper before importing or
+constructing MapLibre. When WebGL2 is unavailable (or `new Map()` still
+throws), it does not instantiate MapLibre and renders a Hebrew panel
+inside the map pane: `מפה וקטורית דורשת תמיכת WebGL2. לא זוהה WebGL2
+במחשב זה.` plus the hardware-acceleration/image-map hint. The panel is
+pointer-events:none so the tree, layers, and entity tools continue to
+work. No raster fallback is added. Status: accepted.
+
+## D128 — MapLibre worker URL and map container sizing in Vite
+
+With WebGL2 restored, two additional integration issues appeared in the
+dev proof: MapLibre v6 derives its default module-worker URL from
+`import.meta.url`, which resolves to the Vite prebundled deps directory
+and causes `Worker failed to load`; `VectorMapLayer` now imports
+`maplibre-gl/dist/maplibre-gl-worker.mjs?url` and calls
+`setWorkerUrl(...)` before map construction. Also, MapLibre adds
+`.maplibregl-map` to the same container div, whose stylesheet overrides
+`position: absolute` with `position: relative`; the container selector
+now explicitly matches both classes (`.vector-map-layer.maplibregl-map`)
+with full width/height. Verified in dev: WebGL2 non-null, 510×504
+MapLibre canvas, no worker errors, tiles render. Status: accepted.
+
+## D129 — Default alert time editor visibility and nearest-ancestor inheritance
+
+Vector map roots represent a country-level map, so the S0 default
+`defaultAlertSeconds` editor (and the stored value created with new vector
+roots) is hidden/omitted on vector roots; it is shown on vector depth 1+
+nodes and remains shown on image roots and hidden on image depth 1+ nodes
+(`shouldShowDefaultAlertEditor`). Shelter inheritance uses the new pure
+`nearestAlertAncestor(nodeId, nodes)` helper (self-inclusive walk to the
+first node with `defaultAlertSeconds`), falling back to
+`settings.fallbackAlertSeconds`. `createShelterAt` and
+`createCustomPolygonShelter` now take `mapNodes` and resolve the nearest
+ancestor instead of root only; `ShelterFormDialog` uses the same helper for
+its inherited-alert display/save value. Image maps keep identical behavior
+because depth 1+ image defaults are never set. Status: accepted.
+
+## D130 — Default alert cascade is subtree + nearest-ancestor scoped
+
+`applyAlertCascade(project, nodeId, newAlertSeconds | undefined)` (in
+`src/shared/map/alertCascade.ts`; `applyRootAlertCascade` remains an alias)
+handles changes and clears on any map node. It updates only `mapDefault`
+shelters in the changed node's subtree for which the changed node is the
+nearest-with-default before or after the change; shelters under a closer
+nested default are skipped, and manual/alertZone shelters are never touched.
+When a node's default is cleared, affected shelters fall back to their next
+nearest ancestor default or `settings.fallbackAlertSeconds`. Radius rules
+follow D005/D056 (non-override recomputes; an override larger than the new
+default is clamped with `radiusIsOverride = false`). Returns the same project
+reference when nothing changes. Status: accepted.
+
+## D131 — No S0 data migration
+
+No schema or migration change is needed. Existing image maps and any pre-S0
+vector-root `defaultAlertSeconds` values persist unchanged in data; their
+editors are hidden for vector roots, while existing shelters still inherit
+through nearest-ancestor. To change a vector area's alert time the user
+creates an area (depth 1), sets its default, and moves/places shelters in
+that area. New vector roots are created without `defaultAlertSeconds`. Status:
+accepted.
+
+## D132 — M16 labels: bundled Noto Sans glyph PBFs at build time
+
+Noto Sans glyph PBFs are bundled offline under `resources/glyphs/` from
+`protomaps/basemaps-assets` pinned at commit
+`028c18f713baecad011301ff7a69acc39bcc2ae7`: two font stacks (`Noto Sans
+Regular`, `Noto Sans Medium`) and nine ranges per stack, 1,668,048 bytes
+(1.59 MiB) total. Glyphs are never fetched at runtime. `electron-builder.yml`
+adds `extraResources: [{ from: resources/glyphs, to: glyphs }]` and excludes
+`resources/glyphs/**` from `files` to avoid duplicating the bundle inside
+`app.asar`. `OFL.txt` ships alongside the PBFs. Status: accepted.
+
+## D133 — RTL via MapLibre built-in bidi (no text-direction property)
+
+MapLibre GL JS 6.23.1 / style-spec 27.7.0 has no `text-direction` layout
+property (style validation rejects it as unknown) and `setRTLTextPlugin` is
+deprecated because MapLibre shapes and reorders RTL text itself with
+`bidi-js`. M16 therefore uses one symbol layer per content type (no Hebrew/LTR
+two-layer split and no plugin), with `text-field: ['coalesce', ['get',
+'name:he'], ['get', 'name']]`. Dev proof verified "תל אביב–יפו" reads with ת
+on the right and ב on the left (not mirrored). Status: accepted.
+
+## D134 — Single-element font stacks; water italic deferred
+
+`text-font` uses single-element arrays: `['Noto Sans Medium']` for places and
+`['Noto Sans Regular']` for roads and water. MapLibre joins `text-font` with
+`,` into one fontstack name when `glyphs` is set, so a stacked fallback would
+request a nonexistent combined glyph directory; both bundled stacks include
+Hebrew glyphs in `1280-1535`. Status: accepted.
+
+## D135 — M16 symbol layers and verified pack schema filters
+
+Four symbol layers were added after `roads`, in order: `water_labels`
+(`water`, minzoom 4, point placement), `water_line_labels` (`water`, minzoom
+10, `symbol-placement: line`, `kind=river`), `road_labels` (`roads`, minzoom
+12, line placement, kinds `highway`/`major_road`/`medium_road`/`minor_road`),
+and `place_labels` (`places`, minzoom 6, kinds `country`/`region`/`locality`/
+`neighbourhood`/`macrohood`/`microhood`). Filters match the verified pack
+schema: water labels select `kind` in `sea`/`ocean`/`lake` or
+`kind='water'` with `kind_detail` in `lake`/`sea`/`ocean` (excluding generic
+water such as marinas); places/roads/water use `coalesce(name:he, name)`.
+Known pack limitation: the named Mediterranean feature (`Levantine Sea` /
+`הים הלבנטיני`, `kind='sea'`) exists only in z7–z8 tiles as a point feature
+at (34.05, 34.05); at z9+ the pack has only unnamed `kind='ocean'` polygons,
+so the Mediterranean label is visible only when a view includes that point
+at zoom ~7–8.9 (verified in a z7–z8 proof node) and is absent at whole-Israel
+fit zoom (~6.5) or coast zoom (~9). Status: accepted.
+
+## D136 — M16 glyph ranges
+
+Ranges bundled per stack: `0-255`, `256-511`, `512-767`, `768-1023`,
+`1024-1279`, `1280-1535`, `1536-1791`, `8192-8447`, `65024-65279`.
+`1536-1791` covers Arabic fallback names, `8192-8447` covers General
+Punctuation (en dash in "תל אביב–יפו", LRM), and `65024-65279` (Unicode
+Arabic Presentation Forms-B) was added during dev proof after MapLibre's
+Arabic shaping requested range 254 for Arabic-only place labels; bundling it
+(Regular 68,701 B + Medium 69,691 B) eliminated 52 console warnings per load
+and keeps total size at 1,668,048 bytes (< 2 MiB). Status: accepted.
+
+## D137 — Water italic deferred
+
+Noto Sans Italic is not bundled: its `1280-1535.pbf` has 48 glyphs and zero
+Hebrew glyphs, so italic water labels would break "ימת הכנרת" / "הים
+הלבנטיני". Water labels use `Noto Sans Regular` with blue `#3b7ea0` in M16.
+Revisit only if a Hebrew-italic font becomes available. Status: accepted.
+
+## D138 — Symbol sort-key direction
+
+MapLibre `symbol-sort-key` sorts ascending, lower = higher priority.
+Empirical pack values confirm direct expressions, no inversion:
+places `['coalesce', ['get', 'sort_key'], ['get', 'min_zoom']]` (cities have
+more negative `sort_key` than towns/neighbourhoods) and roads/water
+`['coalesce', ['get', 'min_zoom'], 99]` (motorway 4, trunk 7, primary 8,
+secondary/tertiary 10, minor roads 13–14). `sort_rank` is constant `400` on
+every road kind and is unusable. Dev proof at dense central Tel Aviv (zoom
+~14) showed major-road labels (Dizengoff, Ayalon, Ibn Gabirol, Arlozorov)
+present and no missing labels. If the collision acceptance check fails in
+future, revisit. Status: accepted.
+
+## D139 — Glyph directory, IPC, and protocol
+
+Glyphs resolve from `process.resourcesPath/glyphs` when `app.isPackaged` and
+`app.getAppPath()/resources/glyphs` in dev/preview. `VectorMapLayer`'s lazy
+protocol registration in `vectorProtocol.ts` registers `mikumit-glyphs://`
+(alongside `mikumit-tiles://`), parsing `{fontstack}/{range}.pbf` (raw or
+percent-encoded spaces) against the bundled allowlist. The renderer calls
+the single new IPC channel `glyphs:getRange(fontstack, range) →
+{ data: Uint8Array }`; main validates the exact fontstack allowlist and
+range regex + bundled-range allowlist, reads
+`<glyphsDir>/<fontstack>/<range>.pbf`, and caches bytes in memory. No new
+dependency and no `types.ts` change. Status: accepted.
+
+## D140 — M16 deferred items
+
+POI labels, house numbers, building names, route numbers/highway shields,
+user-customizable label styles, and a label language switcher are deferred to
+M17+. Labels prefer `name:he` and fall back to `name` as-is. Codepoints
+outside the bundled ranges fall back to MapLibre's local TinySDF rendering
+with a one-time warning. Status: accepted.
+
+## D141 — Water fill polygon filter and river/stream line layers
+
+The bundled style's `water` fill had no filter and no minzoom, so MapLibre's
+fill bucket triangulated `water` LineString features (rivers/streams at
+z9+) as implicitly closed polygons, producing large blue shapes at low zoom.
+The fill now filters to `['==', ['geometry-type'], 'Polygon']`. Added
+`water_stream` (line, `kind=stream`, minzoom 14, width 0.5) and
+`water_river` (line, `kind=river`, minzoom 9, width interpolated
+exponential 1.6: z9=0, z9.5=1, z18=12), matching the upstream Protomaps
+basemaps style and the verified pack schema (`kind` is river/stream/canal on
+line features; `kind_detail` river/drain/lake is on water polygons). No new
+dependency and no `types.ts` change. Status: accepted.
+
+## D142 — About / Licences dialog
+
+Added a read-only Hebrew About / Licences dialog (`AboutDialog`) with four
+sections: MIT application code (LICENSE link, GitHub repo), OpenStreetMap /
+ODbL 1.0 map attribution (ownership, unmodified redistribution, Protomaps,
+Natural Earth, ODbL link), third-party libraries, and the local-only user
+data statement. Entry points: `Info` button in the shared `ActionsSection`
+row (visible in both edit and use modes) and an "אודות ורישיונות" button in
+`MapEmptyState`; dialog state lives in `App.tsx`. All Hebrew strings are in
+`i18n/he.ts` (`about`). Version comes from `package.json` via a Vite
+`define` (`__APP_VERSION__`); no new IPC and no new dependency. Status:
+accepted.
+
+## D143 — Corner attribution is a link to OpenStreetMap copyright
+
+`AttributionCorner` (`src/renderer/src/map/AttributionCorner.tsx`) renders the
+exact English `© OpenStreetMap contributors` as an `<a target="_blank">` to
+`https://www.openstreetmap.org/copyright`; the existing main-process
+`setWindowOpenHandler` opens it in the system browser and denies a new
+Electron window. Used in `MapPane` whenever a vector node is active (both
+modes, independent of layer toggles) and in `CreateVectorMapDialog`'s
+preview. CSS raises `.vector-attribution` to `z-index: 6` (above the vector
+crop overlay) and makes it interactive with hover/focus styles and stronger
+backing. Status: accepted.
+
+## D144 — ODbL text and completed third-party notices
+
+Added `LICENSES/ODbL-1.0.txt` with the verbatim ODbL 1.0 text from Open Data
+Commons (`odbl-10.txt`) and `LICENSES/README.md` as a pointer. Completed
+`THIRD_PARTY_NOTICES.md` with OpenStreetMap/Natural Earth attribution notes,
+Protomaps basemaps (BSD-3 code, CC0 design, Tilezen/Mapzen MIT schema),
+Heebo (OFL 1.1), and grouped MIT/ISC runtime libraries with canonical
+copyright lines and correct SPDX IDs (d3-zoom, d3-selection, lucide-react are
+ISC). `LICENSE` unchanged. Status: accepted.
+
+## D145 — README licensing sections
+
+README now has Hebrew primary sections "התחלה מהירה", "המפה", "הוספת מפות",
+"רישיונות", plus English summary, "The map", and "Licensing", cross-linked.
+"The map" states OSM ownership, ODbL 1.0, unmodified redistribution of
+`israel.pmtiles`, Protomaps origin, Natural Earth, and the clickable
+attribution; "Licensing" states that MIT does not extend to the map data.
+Status: accepted.
+
+## D146 — Version 1.1.0
+
+Bumped `package.json` / `package-lock.json` to `1.1.0` (M15 vector map nodes
+and M16 labels are unreleased feature additions since v1.0.1, plus licensing
+clarity). Added `CHANGELOG.md`; synced `.github/workflows/release.yml`
+release body. No tag, push, or release created in this session. Status:
+accepted.
+
+## D147 — Israel pack distributed as a release asset
+
+`israel.pmtiles` (~186 MB) is distributed as a third GitHub release asset
+alongside the exe and AppImage. It is not bundled inside the exe/AppImage
+(no `extraResources` entry, no exe bloat) and not committed to git (over
+GitHub's 100 MB git-file limit; `.gitignore` already ignores `*.pmtiles`).
+The pack fits GitHub's 2 GiB per-file release-asset limit. The manual upload
+step (`gh release upload v<version> israel.pmtiles`) is documented in a
+comment in `.github/workflows/release.yml`; the release body lists the asset.
+Status: accepted.
+
+## D148 — Release page is the canonical source for the Israel pack
+
+The About dialog and README state that `israel.pmtiles` is available on the
+project release page; the dialog has a "הורדת מפת ישראל" button that opens
+`https://github.com/OzSho/Mikumit/releases/latest` in the system browser.
+The app never downloads the pack automatically; the user downloads it and
+imports it through the existing M15 "ייבוא חבילת מפות" flow, which copies it
+unmodified. Status: accepted.
+
+## D149 — README Getting started flow
+
+Getting started walks through: download app + download `israel.pmtiles` from
+the same release page → import the pack → create a vector node → place
+entities → assign → report. Protomaps daily builds and BBBike Israel extracts
+are listed as alternatives for other regions or newer data, with the
+`pmtiles extract` example and a third-party licence note. Status: accepted.

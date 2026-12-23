@@ -24,7 +24,7 @@ import {
   resizeCustomPolygonGeometry
 } from '../../../shared/map/customPolygon'
 import { boundsOfPoints, footprintPoints } from '../../../shared/map/footprint'
-import { rootOf } from '../../../shared/map/treePaths'
+import { nearestAlertAncestor } from '../../../shared/map/nearestAlert'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
 import { useProjectStore } from '../stores/projectStore'
@@ -62,14 +62,10 @@ interface ShelterFormValues {
 }
 
 function rootAlertSecondsFor(project: ProjectData, mapNodeId: string): number {
-  try {
-    return (
-      rootOf(project.mapNodes, mapNodeId).defaultAlertSeconds ??
-      project.settings.fallbackAlertSeconds
-    )
-  } catch {
-    return project.settings.fallbackAlertSeconds
-  }
+  return (
+    nearestAlertAncestor(mapNodeId, project.mapNodes)?.defaultAlertSeconds ??
+    project.settings.fallbackAlertSeconds
+  )
 }
 
 function initialValuesFor(shelter: Shelter, project: ProjectData): ShelterFormValues {

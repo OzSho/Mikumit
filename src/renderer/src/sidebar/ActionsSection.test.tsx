@@ -84,6 +84,7 @@ describe('ActionsSection (M10)', () => {
 
     expect(html).toContain(he.actions.title)
     expect(html).toContain(he.map.nodeToolbar.addRoot)
+    expect(html).toContain(he.map.vectorMap.create)
     expect(html).toContain(he.map.nodeToolbar.addChild)
     expect(html).toContain(he.map.nodeToolbar.rename)
     expect(html).toContain(he.map.nodeToolbar.delete)
@@ -95,6 +96,7 @@ describe('ActionsSection (M10)', () => {
     expect(html).toContain(he.import.menuButton)
     expect(html).toContain(he.import.menuFile)
     expect(html).toContain(he.import.menuFolder)
+    expect(html).toContain(he.about.open)
   })
 
   it('hides edit actions, save, and import in view/use mode but keeps report and export', () => {
@@ -103,6 +105,7 @@ describe('ActionsSection (M10)', () => {
 
     expect(html).toContain(he.actions.title)
     expect(html).not.toContain(he.map.nodeToolbar.addRoot)
+    expect(html).not.toContain(he.map.vectorMap.create)
     expect(html).not.toContain(he.map.nodeToolbar.addChild)
     expect(html).not.toContain(he.map.nodeToolbar.rename)
     expect(html).not.toContain(he.map.nodeToolbar.delete)
@@ -113,5 +116,6 @@ describe('ActionsSection (M10)', () => {
     expect(html).toContain(he.map.nodeToolbar.situationReport)
     expect(html).toContain(he.reports.exportProject)
     expect(html).toContain(he.reports.exportProjectJson)
+    expect(html).toContain(he.about.open)
   })
 })

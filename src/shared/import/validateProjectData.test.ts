@@ -260,7 +260,7 @@ describe('validateImportShape', () => {
     ]
     for (const src of badSources) {
       const project = clone(fullProject())
-      project.mapNodes[0].image.src = src
+      project.mapNodes[0].image!.src = src
       const result = validateImportShape(project)
       expect(result.ok).toBe(false)
       if (!result.ok) expect(result.errors.join(' ')).toContain('כתובת התמונה')
@@ -271,6 +271,53 @@ describe('validateImportShape', () => {
     }
     delete missingImage.mapNodes[0].image
     expect(validateImportShape(missingImage).ok).toBe(false)
+  })
+
+  it('accepts vector map nodes without image/calibration', () => {
+    const project = clone(fullProject()) as unknown as {
+      mapNodes: Array<Record<string, unknown>>
+    }
+    project.mapNodes[0] = {
+      id: 'vec-1',
+      parentId: null,
+      name: 'מפה וקטורית 1',
+      kind: 'place',
+      depth: 0,
+      vector: {
+        packId: '123e4567-e89b-12d3-a456-426614174000',
+        bounds: { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+      }
+    }
+    const result = validateImportShape(project)
+    expect(result.ok).toBe(true)
+  })
+
+  it('rejects malformed, missing, or ambiguous vector map node sources', () => {
+    const withInvalidVector = clone(fullProject()) as unknown as {
+      mapNodes: Array<Record<string, unknown>>
+    }
+    withInvalidVector.mapNodes[0] = {
+      id: 'vec-bad',
+      parentId: null,
+      name: 'bad',
+      kind: 'place',
+      depth: 0,
+      vector: { packId: 'not-uuid', bounds: { north: 1, south: 2, east: 3, west: 4 } }
+    }
+    const invalidResult = validateImportShape(withInvalidVector)
+    expect(invalidResult.ok).toBe(false)
+    if (!invalidResult.ok) expect(invalidResult.errors.join(' ')).toContain('חבילת המפה')
+
+    const both = clone(fullProject()) as unknown as {
+      mapNodes: Array<Record<string, unknown>>
+    }
+    both.mapNodes[0].vector = {
+      packId: '123e4567-e89b-12d3-a456-426614174000',
+      bounds: { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+    }
+    const bothResult = validateImportShape(both)
+    expect(bothResult.ok).toBe(false)
+    if (!bothResult.ok) expect(bothResult.errors.join(' ')).toContain('גם תמונה וגם מפה וקטורית')
   })
 
   it('collects multiple structural errors in one result', () => {

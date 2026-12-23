@@ -58,6 +58,10 @@ jobs:
           merge-multiple: true
 
       - name: Create release and attach assets
+        # israel.pmtiles is uploaded manually after release creation:
+        #   gh release upload v<version> israel.pmtiles
+        # (186 MB, above GitHub's 100 MB git-file limit, so it is a
+        # release asset not a git file)
         uses: softprops/action-gh-release@v2
         with:
           files: |
@@ -72,8 +76,16 @@ jobs:
             ### הורדה / Download
             - **Windows:** `mikumit-*-portable.exe` — הפעלה ישירה, ללא התקנה.
             - **Linux:** `mikumit-*.AppImage` — `chmod +x mikumit-*.AppImage && ./mikumit-*.AppImage`.
+            - **מפת ישראל:** `israel.pmtiles` (~186 MB) — מפת ישראל — הורידו וייבאו אותה באפליקציה ("ייבוא חבילת מפות"). האפליקציה אינה מורידה אותה אוטומטית.
+
+            ### רישיונות / Licensing
+            - קוד האפליקציה: MIT — ראו `LICENSE`.
+            - נתוני מפה: © OpenStreetMap contributors, ODbL 1.0 (`LICENSES/ODbL-1.0.txt`, https://www.openstreetmap.org/copyright).
+            - `israel.pmtiles` מופצת כמות שהיא (unmodified) מ-Protomaps Basemap; מקור הנתונים OpenStreetMap (ODbL) ו-Natural Earth (public domain).
+            - מסך "אודות ורישיונות" באפליקציה; `THIRD_PARTY_NOTICES.md` מלא.
 
             Portable build of Mikumit — map shelters, groups, and manual assignments with straight-line coverage radii and a Hebrew RTL UI.
-            Data is stored locally in `shelter-data.json` next to the executable (plus a `maps/` folder). No installer, no telemetry.
+            Data is stored locally in `shelter-data.json` next to the executable (plus `maps/` and `packs/` folders). No installer, no telemetry.
+            Map data: © OpenStreetMap contributors, ODbL 1.0. Application code: MIT.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

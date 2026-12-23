@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { ID, MapNode } from '../../../shared/domain/types'
-import { applyRootAlertCascade } from '../../../shared/map/rootAlertCascade'
+import { applyAlertCascade } from '../../../shared/map/alertCascade'
 import { he } from '../i18n/he'
+import { shouldShowDefaultAlertEditor } from './alertEditorVisibility'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 
@@ -22,9 +23,8 @@ export function RootAlertEditor({
   const [editing, setEditing] = useState<EditingState | null>(null)
   const appMode = useMapStore((state) => state.appMode)
 
-  if (node === null || node.parentId !== null || node.depth !== 0 || appMode === 'use') {
-    return null
-  }
+  if (node === null || appMode === 'use') return null
+  if (!shouldShowDefaultAlertEditor(node)) return null
 
   const storedValue = node.defaultAlertSeconds ?? fallbackAlertSeconds
   const activeEditing = editing !== null && editing.nodeId === node.id ? editing : null
@@ -40,7 +40,7 @@ export function RootAlertEditor({
       const nodeId = node.id
       useProjectStore
         .getState()
-        .replaceProject((project) => applyRootAlertCascade(project, nodeId, parsed))
+        .replaceProject((project) => applyAlertCascade(project, nodeId, parsed))
     }
     setEditing(null)
   }

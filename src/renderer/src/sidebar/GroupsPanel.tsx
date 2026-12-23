@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { screenToLocal } from '../../../shared/map/fitViewport'
 import { nextGroupNumber } from '../../../shared/map/placement'
 import { GroupFormDialog } from '../forms/GroupFormDialog'
+import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
@@ -22,8 +23,7 @@ export function GroupsPanel(): React.JSX.Element | null {
     activeNodeId !== null
       ? (project.mapNodes.find((node) => node.id === activeNodeId) ?? null)
       : null
-  const pixelsPerMeter = activeNode?.calibration.pixelsPerMeter ?? 0
-  const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
+  const calibrated = activeNode !== null && isCalibratedMapNode(activeNode)
   const canAdd = isEdit && activeNode !== null && calibrated
   const defaultPosition =
     activeNode !== null && calibrated && paneSize.width > 0 && paneSize.height > 0

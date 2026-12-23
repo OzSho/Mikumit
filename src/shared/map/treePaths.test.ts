@@ -155,6 +155,21 @@ describe('canAddChild', () => {
     })
   })
 
+  it('allows vector parents even without calibration', () => {
+    const vectorParent: MapNode = {
+      id: 'vector-root',
+      parentId: null,
+      name: 'vector',
+      kind: 'place',
+      depth: 0,
+      vector: {
+        packId: '123e4567-e89b-12d3-a456-426614174000',
+        bounds: { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+      }
+    }
+    expect(canAddChild(vectorParent)).toEqual({ allowed: true })
+  })
+
   it('reports the depth limit before calibration status', () => {
     expect(canAddChild(makeNode('detail', 'building', 3, 0))).toEqual({
       allowed: false,

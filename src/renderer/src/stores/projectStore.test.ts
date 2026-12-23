@@ -670,3 +670,45 @@ describe('projectStore compound map navigation history', () => {
     expect(reloadedStore.getState().project?.activeMapNodeId).toBe('area')
   })
 })
+
+
+describe('projectStore invalid map node quarantine', () => {
+  it('filters invalid nodes on load, exposes them, and clears notice on dismiss', async () => {
+    const project = projectNamed('quarantine')
+    project.mapNodes = [
+      {
+        id: 'bad-node',
+        parentId: null,
+        name: 'Bad map',
+        kind: 'place',
+        depth: 0
+      } as MapNode
+    ]
+    const api = makeApi(project)
+    const store = createProjectStore(api)
+    await store.getState().load()
+
+    const state = store.getState()
+    expect(state.project?.mapNodes).toEqual([])
+    expect(state.invalidMapNodes).toHaveLength(1)
+    expect(state.invalidMapNodes[0]).toMatchObject({ id: 'bad-node', name: 'Bad map' })
+    expect(state.invalidNodesNoticePending).toBe(true)
+
+    store.getState().dismissInvalidNodesNotice()
+    expect(store.getState().invalidNodesNoticePending).toBe(false)
+
+    const key = state.invalidMapNodes[0].key
+    store.getState().removeInvalidMapNode(key)
+    expect(store.getState().invalidMapNodes).toEqual([])
+  })
+
+  it('clears quarantine state on loadFrom', async () => {
+    const project = projectNamed('quarantine')
+    project.mapNodes = [{ id: 'bad', name: 'bad' } as MapNode]
+    const store = createProjectStore(makeApi(project))
+    await store.getState().load()
+    store.getState().loadFrom(projectNamed('clean'))
+    expect(store.getState().invalidMapNodes).toEqual([])
+    expect(store.getState().invalidNodesNoticePending).toBe(false)
+  })
+})

@@ -9,6 +9,7 @@ import type { ShelterType } from '../../../shared/domain/types'
 import { countSheltersUsingType } from '../../../shared/map/shelterTypeUsage'
 import { ConfirmDialog } from '../forms/ConfirmDialog'
 import { ShelterTypeDialog } from '../forms/ShelterTypeDialog'
+import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
 import { useMapStore } from '../stores/mapStore'
@@ -35,8 +36,7 @@ export function TypeManagerPanel({
     activeNodeId !== null
       ? (project.mapNodes.find((node) => node.id === activeNodeId) ?? null)
       : null
-  const pixelsPerMeter = activeNode?.calibration.pixelsPerMeter ?? 0
-  const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
+  const calibrated = activeNode !== null && isCalibratedMapNode(activeNode)
   const canDrawCustomPolygon = activeNode !== null && calibrated
   const visibleTypes = project.shelterTypes.filter((type) => !type.hidden)
 

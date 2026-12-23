@@ -38,6 +38,7 @@ export const he = {
     },
     defaultNames: {
       root: 'מפה ראשית',
+      vectorRoot: 'מפה וקטורית',
       area: 'אזור',
       building: 'בניין',
       detail: 'פירוט'
@@ -145,6 +146,44 @@ export const he = {
       label: 'זמן התראה ברירת מחדל (שניות)',
       suffix: 'שניות',
       invalid: 'יש להזין מספר שניות חיובי'
+    },
+    vectorMap: {
+      missingPack: 'חבילת מפות חסרה: {id}',
+      create: 'צור מפה וקטורית',
+      title: 'יצירת מפה וקטורית',
+      packLabel: 'חבילת מפות',
+      noPacks: 'אין חבילות מפות — יש לייבא חבילה תחילה',
+      importPack: 'ייבוא חבילת מפות',
+      importError: 'ייבוא חבילת המפות נכשל: {message}',
+      invalidPackType: 'סוג האריחים בחבילה אינו נתמך (נדרשת מפת וקטור MVT)',
+      invalidPack: 'קובץ החבילה אינו תקין',
+      previewAlt: 'תצוגה מקדימה של חבילת המפות',
+      dragHint: 'גררו מלבן על התצוגה המקדימה לבחירת האזור, או הזינו קואורדינטות',
+      north: 'צפון (קו רוחב)',
+      south: 'דרום (קו רוחב)',
+      east: 'מזרח (קו אורך)',
+      west: 'מערב (קו אורך)',
+      sizeLabel: 'גודל האזור: {width} × {height} מ׳',
+      sizeWarning: 'האזור גדול מ-10 ק״מ × 10 ק״מ — ייתכן שהתצוגה תהיה כבדה',
+      outsidePackWarning: 'האזור הזה מחוץ למפה שבחרת — ייתכן שהמפה תיראה ריקה',
+      nameLabel: 'שם המפה',
+      confirm: 'יצירה',
+      cancel: 'ביטול',
+      invalidCoordinate: 'יש להזין מספר תקין',
+      invalidBounds: 'הגבולות אינם תקינים (צריך צפון > דרום ומזרח > מערב)',
+      missingPackWarning: 'חבילת מפות חסרה: {id}',
+      cropTitle: 'יצירת תת-מפה וקטורית',
+      cropHint: 'גררו מלבן על המפה לבחירת תת-המפה; Escape לביטול',
+      webglUnavailableTitle: 'מפה וקטורית דורשת תמיכת WebGL2. לא זוהה WebGL2 במחשב זה.',
+      webglUnavailableHint:
+        'יש להפעיל האצת חומרה בהגדרות מערכת ההפעלה או הדפדפן, או להשתמש במפת תמונה.'
+    },
+    invalidNodes: {
+      notice: '{count} מפות לא תקינות — ניתן למחוק אותן מעץ המפות',
+      dismiss: 'הבנתי',
+      badge: 'מפה לא תקינה',
+      delete: 'מחיקה',
+      unknownName: 'מפה ללא שם'
     },
     entities: {
       shelterTooltip: '{name} · {capacity} נפש · {area} מ״ר',
@@ -466,47 +505,40 @@ export const he = {
       mapNodes: 'מפות'
     }
   },
-  settings: {
-    title: 'הגדרות',
-    wmts: {
-      heading: 'מפה מקוונת (WMTS)',
-      serverUrl: 'כתובת שרת',
-      layer: 'שכבה',
-      token: 'אסימון',
-      lat: 'קו רוחב',
-      lng: 'קו אורך',
-      zoom: 'זום',
-      showToken: 'הצגת אסימון',
-      hideToken: 'הסתרת אסימון',
-      tokenWarning: 'האסימון נשמר בקובץ מקומי. אינו מוצפן.',
-      test: 'בדוק חיבור',
-      save: 'שמור',
-      copyUrl: 'העתקת כתובת',
-      panNorth: 'הזזה צפונה',
-      panSouth: 'הזזה דרומה',
-      panEast: 'הזזה מזרחה',
-      panWest: 'הזזה מערבה',
-      zoomIn: 'הגדלת זום',
-      zoomOut: 'הקטנת זום',
-      close: 'סגירה',
-      previewAlt: 'תצוגה מקדימה של אריח המפה',
-      previewEmpty: 'לחצו על "בדוק חיבור" כדי לטעון אריח',
-      statusIdle: 'החיבור טרם נבדק',
-      statusLoading: 'טוען אריח…',
-      statusSuccess: 'החיבור עובד — אריח נטען',
-      statusError: 'האריח לא נטען',
-      statusErrorHint: 'בדוק שהכתובת, השכבה והאסימון נכונים',
-      urlLabel: 'כתובת אריח (אסימון מוסתר)',
-      invalidServerUrl: 'יש להזין כתובת http או https',
-      invalidLayer: 'יש להזין שכבה',
-      invalidToken: 'יש להזין אסימון',
-      invalidLat: 'יש להזין קו רוחב בין -90 ל-90',
-      invalidLng: 'יש להזין קו אורך בין -180 ל-180',
-      invalidZoom: 'יש להזין זום בין 0 ל-22',
-      saved: 'ההגדרות נשמרו',
-      saveError: 'שמירת ההגדרות נכשלה',
-      invalidConfig: 'יש להזין כתובת שרת, שכבה ואסימון תקינים',
-      readErrorDev: 'map-source.json: קריאה נכשלה'
-    }
+  about: {
+    open: 'אודות ורישיונות',
+    title: 'אודות ורישיונות',
+    close: 'סגירה',
+    versionLine: 'גרסה {version}',
+    appSectionTitle: 'האפליקציה',
+    codeLicense: 'קוד האפליקציה: רישיון MIT — ראו את הקובץ LICENSE בריפו',
+    repoLink: 'מאגר הקוד ב-GitHub',
+    mapSectionTitle: 'מפת רקע (OpenStreetMap)',
+    mapOsm:
+      'המפה המוצגת באפליקציה מבוססת על נתוני OpenStreetMap, המופצים תחת רישיון Open Database License (ODbL) 1.0.',
+    mapOwnership:
+      '© OpenStreetMap contributors — כל התוכן שייך ל-OpenStreetMap contributors, ולא לנו. אנחנו מפיצים את נתוני המפה כפי שקיבלנו אותם, ללא שינוי.',
+    mapLicenseLink: 'רישיון הנתונים: ODbL 1.0',
+    mapProtomaps:
+      'המפה עובדה לאריחים וקטוריים על ידי Protomaps (protomaps.com), והועברה אלינו כפי שהיא. אנחנו לא יצרנו את המפה — אנחנו מפיצים אותה כפי שקיבלנו אותה.',
+    mapNaturalEarth: 'חבילות Protomaps כוללות גם נתונים מ-Natural Earth (נחלת הכלל).',
+    mapPackAvailable:
+      "חבילת המפה של ישראל זמינה להורדה בדף השחרורים של הפרויקט (github.com/OzSho/Mikumit/releases). הורידו את קובץ israel.pmtiles וייבאו אותו דרך 'ייבוא חבילת מפות'.",
+    downloadIsraelMap: 'הורדת מפת ישראל',
+    librariesSectionTitle: 'ספריות קוד פתוח',
+    libraries: [
+      'MapLibre GL — BSD-3',
+      'PMTiles — BSD-3',
+      'Protomaps basemaps — BSD-3',
+      'MUI — MIT',
+      'React — MIT',
+      'Electron — MIT',
+      'Noto Sans — OFL 1.1',
+      'Heebo — OFL 1.1'
+    ],
+    librariesFull: 'רשימת הרישיונות המלאה: THIRD_PARTY_NOTICES.md',
+    userDataSectionTitle: 'נתוני משתמש',
+    userData:
+      'הנתונים שאתם יוצרים (מקלטים, קבוצות, קווי מתאר וכו׳) נשמרים אך ורק במחשב שלכם. אינם נשלחים לשום מקום.'
   }
 } as const

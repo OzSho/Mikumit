@@ -13,8 +13,12 @@ files:
   - '!{AGENTS.md,SPEC.md,DECISIONS.md,skills-lock.json}'
   - '!.reasonix/**'
   - '!maps/**'
+  - '!resources/glyphs/**'
 asarUnpack:
   - resources/**
+extraResources:
+  - from: resources/glyphs
+    to: glyphs
 win:
   executableName: mikumit
   target:

@@ -8,8 +8,15 @@ import type {
   ShelterType,
   ZoneMetrics
 } from '../../../shared/domain/types'
-import { fitViewport, type PaneSize } from '../../../shared/map/fitViewport'
-import { positionForAggregation } from '../../../shared/map/aggregation'
+import { fitViewport, screenToLocal, type PaneSize } from '../../../shared/map/fitViewport'
+import { fitVectorPane } from '../../../shared/map/vector/viewportBridge'
+import {
+  bboxSizeMeters,
+  isValidBounds,
+  metersToLonLat,
+  type VectorBounds
+} from '../../../shared/map/vector/geoFrame'
+import { isCalibratedMapNode, positionForAggregation } from '../../../shared/map/aggregation'
 import {
   createCustomPolygonShelter,
   createGroupAt,
@@ -28,13 +35,14 @@ import { capacityFromArea } from '../../../shared/domain/capacity'
 import { polygonArea } from '../../../shared/map/footprint'
 import { buildShelterUtilizations, filterShelters } from '../../../shared/map/shelterFilters'
 import { groupStacks } from '../../../shared/map/stacking'
-import { buildBreadcrumb, childrenOf, rootOf } from '../../../shared/map/treePaths'
+import { buildBreadcrumb, childrenOf } from '../../../shared/map/treePaths'
 import { visibleGroupsForNode, visibleZonesForNode } from '../../../shared/map/visibility'
 import { zoneMetricsForNode } from '../../../shared/map/zoneAnalysis'
 import { he } from '../i18n/he'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 import { CalibrationDialog } from './CalibrationDialog'
+import { AttributionCorner } from './AttributionCorner'
 import { GroupLayer } from './GroupLayer'
 import { MapCanvas } from './MapCanvas'
 import { MapToolbar } from './MapToolbar'
@@ -43,8 +51,14 @@ import { ShelterLayer } from './ShelterLayer'
 import { StackedMarker } from './StackedMarker'
 import { ZoneLayer } from './ZoneLayer'
 import { CustomPolygonShelterDialog } from '../forms/CustomPolygonShelterDialog'
-import type { PendingChildPlacement } from './mapNodeFactory'
+import {
+  createChildVectorMapNode,
+  defaultVectorNodeName,
+  type PendingChildPlacement
+} from './mapNodeFactory'
 import { useImageObjectUrl } from './useImageObjectUrl'
+import { VectorMapLayer } from './VectorMapLayer'
+import type { PackListEntry } from '../../../shared/data/vectorPacksTypes'
 
 const MAP_PADDING_PX = 24
 
@@ -52,6 +66,8 @@ export interface MapPaneProps {
   pendingChild?: PendingChildPlacement | null
   onAnchorPendingChild?: (point: Point2D) => void
   onCancelPendingChild?: () => void
+  vectorCropParentId?: ID | null
+  onCancelVectorCrop?: () => void
 }
 
 function usePaneSize(): [PaneSize, (element: HTMLDivElement | null) => void] {
@@ -110,7 +126,9 @@ function moveEntityByActiveDelta(
 export function MapPane({
   pendingChild = null,
   onAnchorPendingChild,
-  onCancelPendingChild
+  onCancelPendingChild,
+  vectorCropParentId = null,
+  onCancelVectorCrop
 }: MapPaneProps): React.JSX.Element {
   const project = useProjectStore((state) => state.project)
   const activeNodeId = useMapStore((state) => state.activeNodeId)
@@ -138,8 +156,23 @@ export function MapPane({
   const lastFitKeyRef = useRef<string | null>(null)
   const lastZoneCloseRef = useRef(0)
   const [fitNonce, setFitNonce] = useState(0)
+  const [packCatalog, setPackCatalog] = useState<{ packId: string; packs: PackListEntry[] } | null>(
+    null
+  )
   const [pendingPolygon, setPendingPolygon] = useState<Point2D[] | null>(null)
   const [polygonError, setPolygonError] = useState<string | null>(null)
+  const [cropDrag, setCropDrag] = useState<{
+    startX: number
+    startY: number
+    currentX: number
+    currentY: number
+  } | null>(null)
+  const [cropDraft, setCropDraft] = useState<{
+    parentId: ID
+    bounds: VectorBounds
+    anchorOnParent: Point2D
+  } | null>(null)
+  const [cropName, setCropName] = useState('')
 
   const activeNode =
     project !== null && activeNodeId !== null
@@ -149,10 +182,29 @@ export function MapPane({
   const childNodes =
     project !== null && activeNode !== null ? childrenOf(project.mapNodes, activeNode.id) : []
 
-  const imageState = useImageObjectUrl(activeNode?.image.src)
+  const activeVectorPackId = activeNode?.vector?.packId
 
-  const pixelsPerMeter = activeNode?.calibration.pixelsPerMeter ?? 0
-  const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
+  useEffect(() => {
+    if (activeVectorPackId === undefined) return
+    let active = true
+    window.shelterApi
+      .listPacks()
+      .then((result) => {
+        if (active) setPackCatalog({ packId: activeVectorPackId, packs: result.packs })
+      })
+      .catch((error: unknown) => {
+        console.error('[vector-map] pack list failed:', error)
+        if (active) setPackCatalog({ packId: activeVectorPackId, packs: [] })
+      })
+    return () => {
+      active = false
+    }
+  }, [activeVectorPackId])
+
+  const hasImageSource = activeNode?.image !== undefined
+  const imageState = useImageObjectUrl(hasImageSource ? activeNode?.image?.src : null)
+
+  const calibrated = activeNode !== null && isCalibratedMapNode(activeNode)
   const typesById: Record<ID, ShelterType> = {}
   for (const type of project?.shelterTypes ?? []) {
     typesById[type.id] = type
@@ -292,13 +344,27 @@ export function MapPane({
     }
     if (paneSize.width <= 0 || paneSize.height <= 0) return
 
-    const key = [
-      activeNode.id,
-      activeNode.image.widthPx,
-      activeNode.image.heightPx,
-      activeNode.calibration.pixelsPerMeter,
-      fitNonce
-    ].join(':')
+    const key =
+      activeNode.vector !== undefined
+        ? [
+            activeNode.id,
+            'vector',
+            activeNode.vector.packId,
+            activeNode.vector.bounds.north,
+            activeNode.vector.bounds.south,
+            activeNode.vector.bounds.east,
+            activeNode.vector.bounds.west,
+            fitNonce
+          ].join(':')
+        : [
+            activeNode.id,
+            'image',
+            activeNode.image?.src ?? '',
+            activeNode.image?.widthPx ?? 0,
+            activeNode.image?.heightPx ?? 0,
+            activeNode.calibration?.pixelsPerMeter ?? 0,
+            fitNonce
+          ].join(':')
     if (lastFitKeyRef.current === key) return
 
     const nodes = useProjectStore.getState().project?.mapNodes ?? []
@@ -318,18 +384,23 @@ export function MapPane({
         paneSize.width > MAP_PADDING_PX * 2 && paneSize.height > MAP_PADDING_PX * 2
           ? MAP_PADDING_PX
           : 0
-      const pixelsPerMeter = activeNode.calibration.pixelsPerMeter
-      const ppxForDisplay =
-        Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0 ? pixelsPerMeter : 1
       try {
-        const next = fitViewport(
-          activeNode.image.widthPx,
-          activeNode.image.heightPx,
-          ppxForDisplay,
-          paneSize.width,
-          paneSize.height,
-          padding
-        )
+        let next
+        if (activeNode.vector !== undefined) {
+          next = fitVectorPane(activeNode.vector.bounds, paneSize.width, paneSize.height, padding)
+        } else {
+          const pixelsPerMeter = activeNode.calibration?.pixelsPerMeter ?? 0
+          const ppxForDisplay =
+            Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0 ? pixelsPerMeter : 1
+          next = fitViewport(
+            activeNode.image?.widthPx ?? 1,
+            activeNode.image?.heightPx ?? 1,
+            ppxForDisplay,
+            paneSize.width,
+            paneSize.height,
+            padding
+          )
+        }
         setViewport(next)
       } catch (error) {
         console.error('[map] fitViewport failed:', error)
@@ -340,13 +411,137 @@ export function MapPane({
     lastFitKeyRef.current = key
   }, [activeNode, paneSize.width, paneSize.height, fitNonce, setViewport])
 
+  const cropActive =
+    activeNode !== null && activeNode.vector !== undefined && vectorCropParentId === activeNode.id
+
+  useEffect(() => {
+    if (!cropActive && cropDraft === null) return
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setCropDrag(null)
+      setCropDraft(null)
+      setCropName('')
+      onCancelVectorCrop?.()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [cropActive, cropDraft, onCancelVectorCrop])
+
   if (activeNode === null || project === null) {
     return <div className="map-pane map-pane-empty">{he.map.noActiveNode}</div>
   }
 
+  const activeVector = activeNode.vector
+  const activePacks =
+    activeVectorPackId !== undefined &&
+    packCatalog !== null &&
+    packCatalog.packId === activeVectorPackId
+      ? packCatalog.packs
+      : null
+  const activePack =
+    activeVector !== undefined && activePacks !== null
+      ? (activePacks.find((pack) => pack.packId === activeVector.packId) ?? null)
+      : undefined
+
+  const cancelVectorCrop = (): void => {
+    setCropDrag(null)
+    setCropDraft(null)
+    setCropName('')
+    onCancelVectorCrop?.()
+  }
+
+  const handleCropPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (!cropActive || event.button !== 0) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    setCropDrag({ startX: x, startY: y, currentX: x, currentY: y })
+  }
+
+  const handleCropPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (cropDrag === null) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    setCropDrag({
+      ...cropDrag,
+      currentX: event.clientX - rect.left,
+      currentY: event.clientY - rect.top
+    })
+  }
+
+  const handleCropPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (cropDrag === null || activeVector === undefined) {
+      setCropDrag(null)
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    const endX = event.clientX - rect.left
+    const endY = event.clientY - rect.top
+    const startX = cropDrag.startX
+    const startY = cropDrag.startY
+    setCropDrag(null)
+    if (Math.abs(endX - startX) < 4 || Math.abs(endY - startY) < 4) return
+    if (paneSize.width <= 0 || paneSize.height <= 0) return
+
+    const parentSize = bboxSizeMeters(activeVector.bounds)
+    const localA = screenToLocal({ x: startX, y: startY }, viewport, paneSize)
+    const localB = screenToLocal({ x: endX, y: endY }, viewport, paneSize)
+    const clampX = (value: number): number => Math.min(Math.max(value, 0), parentSize.width)
+    const clampY = (value: number): number => Math.min(Math.max(value, 0), parentSize.height)
+    const x1 = Math.min(clampX(localA.x), clampX(localB.x))
+    const x2 = Math.max(clampX(localA.x), clampX(localB.x))
+    const y1 = Math.min(clampY(localA.y), clampY(localB.y))
+    const y2 = Math.max(clampY(localA.y), clampY(localB.y))
+    if (x2 - x1 < 0.01 || y2 - y1 < 0.01) return
+    const nw = metersToLonLat({ x: x1, y: y1 }, activeVector.bounds)
+    const se = metersToLonLat({ x: x2, y: y2 }, activeVector.bounds)
+    const childBounds: VectorBounds = {
+      north: nw.lat,
+      south: se.lat,
+      east: se.lon,
+      west: nw.lon
+    }
+    if (!isValidBounds(childBounds)) return
+    setCropDraft({
+      parentId: activeNode.id,
+      bounds: childBounds,
+      anchorOnParent: { x: x1, y: y1 }
+    })
+    setCropName(defaultVectorNodeName(activeNode.depth + 1, project.mapNodes))
+  }
+
+  const handleConfirmVectorCrop = (): void => {
+    if (cropDraft === null || activeVector === undefined) return
+    const parent = activeNode
+    const trimmed = cropName.trim()
+    const name =
+      trimmed === '' ? defaultVectorNodeName(parent.depth + 1, project.mapNodes) : trimmed
+    try {
+      const child = createChildVectorMapNode({
+        parent,
+        name,
+        packId: activeVector.packId,
+        bounds: cropDraft.bounds,
+        anchorOnParent: cropDraft.anchorOnParent
+      })
+      useProjectStore.getState().replaceProject((current) => ({
+        ...current,
+        mapNodes: [...current.mapNodes, child],
+        activeMapNodeId: child.id
+      }))
+      useMapStore.getState().setActiveNode(child.id)
+    } catch (error) {
+      console.error('[map] vector child creation failed:', error)
+    }
+    cancelVectorCrop()
+  }
+
   const calibrationPixelPoints =
-    tool.kind === 'calibrate' && calibratePoints.length === 2
-      ? calibratePoints.map((point) => toImagePixels(point, activeNode.calibration.pixelsPerMeter))
+    tool.kind === 'calibrate' &&
+    calibratePoints.length === 2 &&
+    activeNode.calibration !== undefined
+      ? calibratePoints.map((point) => toImagePixels(point, activeNode.calibration!.pixelsPerMeter))
       : null
 
   const pendingChildActive = pendingChild !== null && pendingChild.parentId === activeNode.id
@@ -395,14 +590,13 @@ export function MapPane({
       const type =
         shelterTypes.find((item) => item.id === CUSTOM_POLYGON_TYPE_ID) ??
         buildCustomPolygonShelterType()
-      const root = rootOf(current.mapNodes, activeNode.id)
       try {
         const shelter = createCustomPolygonShelter({
           type,
           points,
           mapNodeId: activeNode.id,
           capacityPeople,
-          rootAlertSeconds: root.defaultAlertSeconds,
+          mapNodes: current.mapNodes,
           settings: current.settings,
           label: `${type.name} ${nextShelterNumber(current.shelters, type.name)}`
         })
@@ -438,13 +632,12 @@ export function MapPane({
       const type = currentProject.shelterTypes.find((item) => item.id === currentTool.typeId)
       if (type === undefined) return
       try {
-        const root = rootOf(currentProject.mapNodes, activeNode.id)
         const shelter = createShelterAt({
           typeId: type.id,
           type,
           at: point,
           mapNodeId: activeNode.id,
-          rootAlertSeconds: root.defaultAlertSeconds,
+          mapNodes: currentProject.mapNodes,
           label: `${type.name} ${nextShelterNumber(currentProject.shelters, type.name)}`,
           settings: currentProject.settings
         })
@@ -548,7 +741,7 @@ export function MapPane({
     useProjectStore.getState().replaceProject((current) => ({
       ...current,
       mapNodes: current.mapNodes.map((node) =>
-        node.id === nodeId
+        node.id === nodeId && node.vector === undefined
           ? { ...node, calibration: { ...node.calibration, pixelsPerMeter } }
           : node
       )
@@ -701,9 +894,38 @@ export function MapPane({
           </button>
         </div>
       ) : null}
+      {cropActive ? (
+        <div className="map-pending-banner">
+          <span>{he.map.vectorMap.cropHint}</span>
+          <button type="button" className="map-button" onClick={cancelVectorCrop}>
+            {he.map.addChild.cancelAnchor}
+          </button>
+        </div>
+      ) : null}
       <div className="map-canvas-wrap" ref={setPaneElement}>
+        {activeVector !== undefined && paneSize.width > 0 && paneSize.height > 0 ? (
+          activePack !== undefined && activePack !== null ? (
+            <VectorMapLayer
+              key={`${activeNode.id}:${activeVector.packId}:${activeVector.bounds.north}:${activeVector.bounds.south}:${activeVector.bounds.east}:${activeVector.bounds.west}`}
+              packId={activeVector.packId}
+              bounds={activeVector.bounds}
+              header={activePack.header}
+              viewport={viewport}
+              paneSize={paneSize}
+              toolKind={tool.kind}
+              onViewportChange={setViewport}
+              onLocalClick={handleLocalClick}
+              onLocalDoubleClick={handleLocalDoubleClick}
+            />
+          ) : activePack === null ? (
+            <div className="vector-map-placeholder">
+              {he.map.vectorMap.missingPack.replace('{id}', activeVector.packId)}
+            </div>
+          ) : null
+        ) : null}
         <MapCanvas
           node={activeNode}
+          vectorMode={activeVector !== undefined}
           imageUrl={imageState.url}
           imageMissing={imageState.error !== null}
           paneSize={paneSize}
@@ -779,6 +1001,27 @@ export function MapPane({
             </>
           }
         />
+        {activeVector !== undefined ? <AttributionCorner /> : null}
+        {cropActive && cropDraft === null ? (
+          <div
+            className="vector-crop-overlay"
+            onPointerDown={handleCropPointerDown}
+            onPointerMove={handleCropPointerMove}
+            onPointerUp={handleCropPointerUp}
+          >
+            {cropDrag !== null ? (
+              <div
+                className="vector-preview-selection"
+                style={{
+                  left: Math.min(cropDrag.startX, cropDrag.currentX),
+                  top: Math.min(cropDrag.startY, cropDrag.currentY),
+                  width: Math.abs(cropDrag.currentX - cropDrag.startX),
+                  height: Math.abs(cropDrag.currentY - cropDrag.startY)
+                }}
+              />
+            ) : null}
+          </div>
+        ) : null}
         {imageState.loading ? <div className="map-overlay">{he.map.loadingImage}</div> : null}
       </div>
       {calibrationPixelPoints !== null ? (
@@ -788,6 +1031,40 @@ export function MapPane({
           onConfirm={handleCalibrationConfirm}
           onCancel={handleCalibrationCancel}
         />
+      ) : null}
+      {cropDraft !== null ? (
+        <div className="modal-backdrop" role="presentation">
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vector-crop-dialog-title"
+          >
+            <h2 id="vector-crop-dialog-title">{he.map.vectorMap.cropTitle}</h2>
+            <div className="modal-field">
+              <label htmlFor="vector-crop-name">{he.map.vectorMap.nameLabel}</label>
+              <input
+                id="vector-crop-name"
+                type="text"
+                value={cropName}
+                onChange={(event) => setCropName(event.target.value)}
+                autoFocus
+              />
+            </div>
+            <div className="modal-actions">
+              <button type="button" className="map-button" onClick={cancelVectorCrop}>
+                {he.map.vectorMap.cancel}
+              </button>
+              <button
+                type="button"
+                className="map-button map-button-primary"
+                onClick={handleConfirmVectorCrop}
+              >
+                {he.map.vectorMap.confirm}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
       {pendingPolygon !== null ? (
         <CustomPolygonShelterDialog

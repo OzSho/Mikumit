@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { MapNode } from '../../../shared/domain/types'
-import { createChildMapNode, createRootMapNode, defaultNodeNameForDepth } from './mapNodeFactory'
+import {
+  createChildMapNode,
+  createChildVectorMapNode,
+  createRootMapNode,
+  createRootVectorMapNode,
+  defaultNodeNameForDepth,
+  defaultVectorNodeName
+} from './mapNodeFactory'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -114,5 +121,82 @@ describe('createChildMapNode', () => {
         anchorOnParent: { x: Number.NaN, y: 0 }
       })
     ).toThrow(/map\.invalidAnchor/)
+  })
+})
+
+
+const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'
+const BOUNDS = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+
+describe('vector map node factories and names', () => {
+  it('creates a root vector node without image or calibration', () => {
+    const node = createRootVectorMapNode({
+      name: 'מפה וקטורית 1',
+      packId: PACK_ID,
+      bounds: BOUNDS,
+      defaultAlertSeconds: 60
+    })
+    expect(node.id).toMatch(UUID_PATTERN)
+    expect(node.kind).toBe('place')
+    expect(node.depth).toBe(0)
+    expect(node.parentId).toBeNull()
+    expect(node.vector).toEqual({ packId: PACK_ID, bounds: BOUNDS })
+    expect(node.image).toBeUndefined()
+    expect(node.calibration).toBeUndefined()
+    expect(node.defaultAlertSeconds).toBe(60)
+  })
+
+  it('creates a vector child with inherited pack, bounds, and anchor', () => {
+    const parent = createRootVectorMapNode({
+      name: 'parent',
+      packId: PACK_ID,
+      bounds: BOUNDS,
+      defaultAlertSeconds: 60
+    })
+    const childBounds = { north: 32.085, south: 32.082, east: 34.785, west: 34.78 }
+    const child = createChildVectorMapNode({
+      parent,
+      name: 'אזור 1',
+      packId: PACK_ID,
+      bounds: childBounds,
+      anchorOnParent: { x: 100, y: 200 }
+    })
+    expect(child.parentId).toBe(parent.id)
+    expect(child.kind).toBe('area')
+    expect(child.depth).toBe(1)
+    expect(child.vector).toEqual({ packId: PACK_ID, bounds: childBounds })
+    expect(child.anchorOnParent).toEqual({ x: 100, y: 200 })
+    expect(child.image).toBeUndefined()
+    expect(child.calibration).toBeUndefined()
+  })
+
+  it('gap-fills vector default names by depth', () => {
+    const nodes: MapNode[] = [
+      { ...createRootVectorMapNode({ name: 'מפה וקטורית 1', packId: PACK_ID, bounds: BOUNDS, defaultAlertSeconds: 60 }) },
+      { ...createRootVectorMapNode({ name: 'מפה וקטורית 3', packId: PACK_ID, bounds: BOUNDS, defaultAlertSeconds: 60 }) }
+    ]
+    expect(defaultVectorNodeName(0, nodes)).toBe('מפה וקטורית 2')
+    expect(defaultVectorNodeName(1, [{ ...nodes[0], name: 'אזור 1' }])).toBe('אזור 2')
+    expect(defaultVectorNodeName(2, [])).toBe('בניין 1')
+    expect(defaultVectorNodeName(3, [])).toBe('פירוט 1')
+  })
+
+  it('rejects invalid vector input', () => {
+    expect(() =>
+      createRootVectorMapNode({
+        name: 'bad',
+        packId: 'bad-pack',
+        bounds: BOUNDS,
+        defaultAlertSeconds: 60
+      })
+    ).toThrow(/map\.invalidPackId/)
+    expect(() =>
+      createRootVectorMapNode({
+        name: 'bad',
+        packId: PACK_ID,
+        bounds: { ...BOUNDS, north: BOUNDS.south },
+        defaultAlertSeconds: 60
+      })
+    ).toThrow(/map\.invalidVectorBounds/)
   })
 })

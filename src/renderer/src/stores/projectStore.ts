@@ -1,6 +1,7 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 import type { DataLocation, RepositoryAdapter, SaveResult } from '../../../shared/data/adapter'
 import { createEmptyProject } from '../../../shared/data/createEmptyProject'
+import { partitionLoadedMapNodes, type InvalidMapNodeEntry } from '../../../shared/map/vector/vectorNodes'
 import { createDebouncedSave } from '../../../shared/data/debounce'
 import type { CoverageZone, Group, ProjectData, Shelter } from '../../../shared/domain/types'
 
@@ -18,6 +19,8 @@ export interface ProjectStoreState {
   lastSaveError?: string
   past: ProjectData[]
   future: ProjectData[]
+  invalidMapNodes: InvalidMapNodeEntry[]
+  invalidNodesNoticePending: boolean
   load(): Promise<void>
   loadFrom(data: ProjectData): void
   replaceProject(updater: (project: ProjectData) => ProjectData): void
@@ -26,6 +29,8 @@ export interface ProjectStoreState {
   redo(): void
   _recordHistory(prev: ProjectData): void
   _clearHistory(): void
+  dismissInvalidNodesNotice(): void
+  removeInvalidMapNode(key: string): void
   addShelter(shelter: Shelter): void
   addGroup(group: Group): void
   addZone(zone: CoverageZone): void
@@ -87,6 +92,8 @@ export function createProjectStore(
       lastSaveError: undefined,
       past: [],
       future: [],
+      invalidMapNodes: [],
+      invalidNodesNoticePending: false,
 
       async load() {
         if (loadPromise !== null) return loadPromise
@@ -96,15 +103,27 @@ export function createProjectStore(
         const promise = (async () => {
           try {
             const result = await api.loadAll()
+            const raw = result.data
+            let loadedProject = raw ?? createEmptyProject()
+            let invalidMapNodes: InvalidMapNodeEntry[] = []
+            if (raw !== null && Array.isArray(raw.mapNodes)) {
+              const partitioned = partitionLoadedMapNodes(raw.mapNodes)
+              if (partitioned.invalid.length > 0) {
+                loadedProject = { ...raw, mapNodes: partitioned.nodes }
+                invalidMapNodes = partitioned.invalid
+              }
+            }
             set({
-              project: result.data ?? createEmptyProject(),
+              project: loadedProject,
               loadState: 'ready',
               location: result.location,
               dirty: false,
               error: undefined,
               lastSaveError: undefined,
               past: [],
-              future: []
+              future: [],
+              invalidMapNodes,
+              invalidNodesNoticePending: invalidMapNodes.length > 0
             })
           } catch (error) {
             set({ loadState: 'error', error: describeError(error) })
@@ -124,7 +143,9 @@ export function createProjectStore(
           dirty: true,
           lastSaveError: undefined,
           past: [],
-          future: []
+          future: [],
+          invalidMapNodes: [],
+          invalidNodesNoticePending: false
         })
         debounced.schedule(data)
       },
@@ -190,6 +211,21 @@ export function createProjectStore(
 
       _clearHistory() {
         set({ past: [], future: [] })
+      },
+
+      dismissInvalidNodesNotice() {
+        set({ invalidNodesNoticePending: false })
+      },
+
+      removeInvalidMapNode(key) {
+        set((state) => {
+          const invalidMapNodes = state.invalidMapNodes.filter((entry) => entry.key !== key)
+          return {
+            invalidMapNodes,
+            invalidNodesNoticePending:
+              invalidMapNodes.length > 0 ? state.invalidNodesNoticePending : false
+          }
+        })
       },
 
       addShelter(shelter) {

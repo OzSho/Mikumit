@@ -1,7 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type { ShelterApi } from '../shared/data/mapsApi'
-import type { MapSourceConfig } from '../shared/data/mapSourceSchema'
 import type {
   ImportApplyImagesPayload,
   ExportProjectFolderPayload
@@ -18,9 +17,13 @@ const shelterApi: ShelterApi = {
   pickImage: () => ipcRenderer.invoke('maps:pickImage'),
   importImage: (tempPath) => ipcRenderer.invoke('maps:importImage', tempPath),
   readImageBytes: (src) => ipcRenderer.invoke('maps:readImageBytes', src),
-  readMapSource: () => ipcRenderer.invoke('mapSource:read'),
-  writeMapSource: (payload: { config: MapSourceConfig }) =>
-    ipcRenderer.invoke('mapSource:write', payload),
+  listPacks: () => ipcRenderer.invoke('packs:list'),
+  pickAndImportPack: () => ipcRenderer.invoke('packs:pickAndImport'),
+  deletePack: (packId: string) => ipcRenderer.invoke('packs:delete', packId),
+  getPackTile: (packId: string, z: number, x: number, y: number) =>
+    ipcRenderer.invoke('packs:getTile', packId, z, x, y),
+  getGlyphRange: (fontstack: string, range: string) =>
+    ipcRenderer.invoke('glyphs:getRange', fontstack, range),
   exportPdf: (payload: ReportExportPdfPayload) => ipcRenderer.invoke('reports:exportPdf', payload),
   exportJson: (payload: ReportExportJsonPayload) =>
     ipcRenderer.invoke('reports:exportJson', payload),

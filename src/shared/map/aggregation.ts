@@ -1,6 +1,8 @@
 import type { ID, MapNode, Point2D } from '../domain/types'
+import { isVectorSourceValid } from './vector/vectorNodes'
 
 export function isCalibratedMapNode(node: MapNode): boolean {
+  if (isVectorSourceValid(node.vector)) return true
   const pixelsPerMeter = node.calibration?.pixelsPerMeter
   return typeof pixelsPerMeter === 'number' && Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
 }

@@ -46,3 +46,37 @@ describe('MapCanvas missing image placeholder', () => {
     expect(html).not.toContain(he.map.missingImage.replace('{src}', SRC))
   })
 })
+
+
+describe('MapCanvas vector mode', () => {
+  const vectorNode: MapNode = {
+    id: 'vec-1',
+    parentId: null,
+    name: 'מפה וקטורית',
+    kind: 'place',
+    depth: 0,
+    vector: {
+      packId: '123e4567-e89b-12d3-a456-426614174000',
+      bounds: { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+    }
+  }
+
+  it('renders a transparent overlay with bounds dim mask and border, without image placeholder', () => {
+    const html = renderToStaticMarkup(
+      <MapCanvas
+        node={vectorNode}
+        vectorMode
+        imageUrl={null}
+        paneSize={{ width: 800, height: 600 }}
+        viewport={{ tx: 100, ty: 50, scale: 2 }}
+        toolKind="pan"
+        onViewportChange={() => {}}
+      />
+    )
+    expect(html).toContain('map-svg-vector')
+    expect(html).toContain('pointer-events:none')
+    expect(html).toContain('fill-rule="evenodd"')
+    expect(html).toContain('rgba(15, 23, 42, 0.35)')
+    expect(html).not.toContain('map-missing-image-placeholder')
+  })
+})

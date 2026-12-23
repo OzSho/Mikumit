@@ -6,10 +6,11 @@ import {
   FolderDown,
   FolderPlus,
   FolderUp,
+  Info,
+  Map as MapIcon,
   Pencil,
   Plus,
   Save,
-  Settings,
   Trash2
 } from 'lucide-react'
 import type { ID, MapNode, ProjectData } from '../../../shared/domain/types'
@@ -35,7 +36,8 @@ export interface ActionsSectionProps {
   onExportProjectFolder?: () => void
   onImportReady?: (source: ImportSource) => void
   onImportError?: (errors: string[]) => void
-  onOpenSettings?: () => void
+  onCreateVectorMap?: () => void
+  onOpenAbout?: () => void
 }
 
 export function ActionsSection({
@@ -50,7 +52,8 @@ export function ActionsSection({
   onExportProjectFolder,
   onImportReady,
   onImportError,
-  onOpenSettings
+  onCreateVectorMap,
+  onOpenAbout
 }: ActionsSectionProps): React.JSX.Element {
   const appMode = useMapStore((state) => state.appMode)
   const isEdit = appMode === 'edit'
@@ -111,6 +114,15 @@ export function ActionsSection({
               onClick={onAddRoot}
             >
               <Plus size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="actions-button"
+              title={he.map.vectorMap.create}
+              aria-label={he.map.vectorMap.create}
+              onClick={() => onCreateVectorMap?.()}
+            >
+              <MapIcon size={18} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -201,11 +213,11 @@ export function ActionsSection({
         <button
           type="button"
           className="actions-button"
-          title={he.settings.title}
-          aria-label={he.settings.title}
-          onClick={() => onOpenSettings?.()}
+          title={he.about.open}
+          aria-label={he.about.open}
+          onClick={() => onOpenAbout?.()}
         >
-          <Settings size={18} aria-hidden="true" />
+          <Info size={18} aria-hidden="true" />
         </button>
       </div>
       {isEdit ? (

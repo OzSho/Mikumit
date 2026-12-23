@@ -12,6 +12,7 @@ import {
   type Viewport
 } from '../../../shared/map/fitViewport'
 import { formatMeters, measureDistanceMeters } from '../../../shared/map/measure'
+import { bboxSizeMeters, isValidBounds } from '../../../shared/map/vector/geoFrame'
 import { he } from '../i18n/he'
 import type { Tool } from '../stores/mapStore'
 import { ChildMarkers } from './ChildMarkers'
@@ -37,6 +38,7 @@ export interface MapCanvasProps {
   onLocalClick?: (point: Point2D) => void
   onLocalDoubleClick?: (point: Point2D) => void
   crosshair?: boolean
+  vectorMode?: boolean
 }
 
 function isSpaceShortcutIgnoredTarget(target: EventTarget | null): boolean {
@@ -71,7 +73,8 @@ export function MapCanvas({
   onViewportChange,
   onLocalClick,
   onLocalDoubleClick,
-  crosshair = false
+  crosshair = false,
+  vectorMode = false
 }: MapCanvasProps): React.JSX.Element {
   const svgRef = useRef<SVGSVGElement | null>(null)
   const zoomBehaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null)
@@ -92,6 +95,7 @@ export function MapCanvas({
   }, [onViewportChange, viewport, toolKind, spacePressed])
 
   useEffect(() => {
+    if (vectorMode) return
     const svg = svgRef.current
     if (svg === null) return
 
@@ -135,9 +139,10 @@ export function MapCanvas({
       selection.on('.zoom', null)
       zoomBehaviorRef.current = null
     }
-  }, [])
+  }, [vectorMode])
 
   useEffect(() => {
+    if (vectorMode) return
     const svg = svgRef.current
     const behavior = zoomBehaviorRef.current
     if (svg === null || behavior === null) return
@@ -151,7 +156,7 @@ export function MapCanvas({
       behavior.transform,
       zoomIdentity.translate(viewport.tx, viewport.ty).scale(viewport.scale)
     )
-  }, [viewport.tx, viewport.ty, viewport.scale])
+  }, [viewport.tx, viewport.ty, viewport.scale, vectorMode])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -177,9 +182,26 @@ export function MapCanvas({
     }
   }, [])
 
-  const pixelsPerMeter = node.calibration.pixelsPerMeter
+  const pixelsPerMeter = node.calibration?.pixelsPerMeter ?? 0
   const ppxForDisplay = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0 ? pixelsPerMeter : 1
-  const imageSize = pxToMeters({ x: node.image.widthPx, y: node.image.heightPx }, ppxForDisplay)
+  const imageSize =
+    node.image !== undefined
+      ? pxToMeters({ x: node.image.widthPx, y: node.image.heightPx }, ppxForDisplay)
+      : node.vector !== undefined && isValidBounds(node.vector.bounds)
+        ? (() => {
+            const bbox = bboxSizeMeters(node.vector.bounds)
+            return { x: bbox.width, y: bbox.height }
+          })()
+        : { x: 0, y: 0 }
+  const boundsScreen =
+    vectorMode && viewport.scale > 0
+      ? {
+          x: viewport.tx,
+          y: viewport.ty,
+          width: imageSize.x * viewport.scale,
+          height: imageSize.y * viewport.scale
+        }
+      : null
   const placeholderScale =
     Number.isFinite(viewport.scale) && viewport.scale > 0 ? viewport.scale : 1
   const placeholderDesired = MAP_FONT_PX.placeholderLabel / placeholderScale
@@ -280,8 +302,8 @@ export function MapCanvas({
   return (
     <svg
       ref={svgRef}
-      className="map-svg"
-      style={{ cursor }}
+      className={`map-svg${vectorMode ? ' map-svg-vector' : ''}`}
+      style={{ cursor: vectorMode ? 'default' : cursor, pointerEvents: vectorMode ? 'none' : undefined }}
       onPointerDownCapture={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -293,53 +315,81 @@ export function MapCanvas({
         y={0}
         width={Math.max(0, paneSize.width)}
         height={Math.max(0, paneSize.height)}
-        fill="#f8fafc"
+        fill={vectorMode ? 'transparent' : '#f8fafc'}
+        pointerEvents={vectorMode ? 'none' : undefined}
       />
-      <g transform={`translate(${viewport.tx} ${viewport.ty}) scale(${viewport.scale})`}>
-        <rect
-          x={0}
-          y={0}
-          width={imageSize.x}
-          height={imageSize.y}
-          fill="#ffffff"
-          stroke="#cbd5e1"
-          vectorEffect="non-scaling-stroke"
-        />
-        {imageMissing ? (
-          <g className="map-missing-image-placeholder" pointerEvents="none">
+      {boundsScreen !== null ? (
+        <g pointerEvents="none">
+          <path
+            d={`M0 0 H${Math.max(0, paneSize.width)} V${Math.max(0, paneSize.height)} H0 Z M${boundsScreen.x} ${boundsScreen.y} v${boundsScreen.height} h${boundsScreen.width} v${-boundsScreen.height} Z`}
+            fill="rgba(15, 23, 42, 0.35)"
+            fillRule="evenodd"
+          />
+          <rect
+            x={boundsScreen.x}
+            y={boundsScreen.y}
+            width={boundsScreen.width}
+            height={boundsScreen.height}
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth={1.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      ) : null}
+      <g
+        transform={`translate(${viewport.tx} ${viewport.ty}) scale(${viewport.scale})`}
+        style={vectorMode ? { pointerEvents: 'auto' } : undefined}
+      >
+        {!vectorMode ? (
+          <>
             <rect
               x={0}
               y={0}
               width={imageSize.x}
               height={imageSize.y}
-              fill="#e2e8f0"
-              stroke="#94a3b8"
+              fill="#ffffff"
+              stroke="#cbd5e1"
               vectorEffect="non-scaling-stroke"
             />
-            <text
-              x={imageSize.x / 2}
-              y={imageSize.y / 2}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="#475569"
-              fontSize={placeholderFontSize}
-            >
-              {he.map.missingImage.replace('{src}', node.image.src)}
-            </text>
-          </g>
-        ) : imageUrl !== null ? (
-          <image
-            href={imageUrl}
-            x={0}
-            y={0}
-            width={imageSize.x}
-            height={imageSize.y}
-            preserveAspectRatio="none"
-          />
+            {imageMissing && node.image !== undefined ? (
+              <g className="map-missing-image-placeholder" pointerEvents="none">
+                <rect
+                  x={0}
+                  y={0}
+                  width={imageSize.x}
+                  height={imageSize.y}
+                  fill="#e2e8f0"
+                  stroke="#94a3b8"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <text
+                  x={imageSize.x / 2}
+                  y={imageSize.y / 2}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fill="#475569"
+                  fontSize={placeholderFontSize}
+                >
+                  {he.map.missingImage.replace('{src}', node.image?.src ?? '')}
+                </text>
+              </g>
+            ) : imageUrl !== null ? (
+              <image
+                href={imageUrl}
+                x={0}
+                y={0}
+                width={imageSize.x}
+                height={imageSize.y}
+                preserveAspectRatio="none"
+              />
+            ) : null}
+          </>
         ) : null}
         <ChildMarkers
           childNodes={childNodes}
           viewport={viewport}
+          parentVectorBounds={node.vector?.bounds ?? null}
           dragEnabled={childDragEnabled}
           onMoveChildAnchor={onMoveChildAnchor}
         />

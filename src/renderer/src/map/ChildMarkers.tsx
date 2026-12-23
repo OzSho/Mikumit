@@ -1,6 +1,8 @@
 import { pxToMeters } from '../../../shared/domain/geometry'
 import type { ID, Point2D, MapNode } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
+import { lonLatToMeters, isValidBounds, type VectorBounds } from '../../../shared/map/vector/geoFrame'
+import { isVectorMapNode } from '../../../shared/map/vector/vectorNodes'
 import { he } from '../i18n/he'
 import { MAP_FONT_PX } from './mapText'
 import { useEntityDrag } from './useEntityDrag'
@@ -9,6 +11,7 @@ import { useImageObjectUrl } from './useImageObjectUrl'
 export interface ChildMarkersProps {
   childNodes: readonly MapNode[]
   viewport: Viewport
+  parentVectorBounds?: VectorBounds | null
   dragEnabled?: boolean
   onMoveChildAnchor?: (childId: ID, anchor: Point2D) => void
 }
@@ -16,15 +19,17 @@ export interface ChildMarkersProps {
 function ChildMarker({
   child,
   viewport,
+  parentVectorBounds,
   dragEnabled,
   onMoveChildAnchor
 }: {
   child: MapNode
   viewport: Viewport
+  parentVectorBounds?: VectorBounds | null
   dragEnabled: boolean
   onMoveChildAnchor?: (childId: ID, anchor: Point2D) => void
 }): React.JSX.Element | null {
-  const imageState = useImageObjectUrl(child.image.src)
+  const imageState = useImageObjectUrl(child.image?.src)
   const anchor = child.anchorOnParent
   const canDrag = dragEnabled && anchor !== undefined && onMoveChildAnchor !== undefined
   const drag = useEntityDrag({
@@ -48,7 +53,46 @@ function ChildMarker({
       }
     : { pointerEvents: 'none' as const }
 
-  const pixelsPerMeter = child.calibration.pixelsPerMeter
+  if (
+    isVectorMapNode(child) &&
+    parentVectorBounds !== undefined &&
+    parentVectorBounds !== null &&
+    isValidBounds(parentVectorBounds)
+  ) {
+    const childBounds = child.vector.bounds
+    const nw = lonLatToMeters(childBounds.west, childBounds.north, parentVectorBounds)
+    const se = lonLatToMeters(childBounds.east, childBounds.south, parentVectorBounds)
+    const width = Math.max(0, se.x - nw.x)
+    const height = Math.max(0, se.y - nw.y)
+    return (
+      <g {...interactionProps}>
+        <title>{child.name}</title>
+        <rect
+          x={displayAnchor.x}
+          y={displayAnchor.y}
+          width={width}
+          height={height}
+          fill="rgba(37, 99, 235, 0.12)"
+          stroke="#2563eb"
+          strokeWidth={1.5}
+          vectorEffect="non-scaling-stroke"
+        />
+        <text
+          x={displayAnchor.x + width / 2}
+          y={displayAnchor.y + height / 2}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontSize={MAP_FONT_PX.childUncalibrated / viewport.scale}
+          fill="#1d4ed8"
+          pointerEvents="none"
+        >
+          {child.name}
+        </text>
+      </g>
+    )
+  }
+
+  const pixelsPerMeter = child.calibration?.pixelsPerMeter ?? 0
   const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
 
   if (!calibrated) {
@@ -80,7 +124,9 @@ function ChildMarker({
     )
   }
 
-  const size = pxToMeters({ x: child.image.widthPx, y: child.image.heightPx }, pixelsPerMeter)
+  const size = child.image !== undefined
+    ? pxToMeters({ x: child.image.widthPx, y: child.image.heightPx }, pixelsPerMeter)
+    : { x: 0, y: 0 }
 
   return (
     <g {...interactionProps}>
@@ -120,6 +166,7 @@ function ChildMarker({
 export function ChildMarkers({
   childNodes,
   viewport,
+  parentVectorBounds = null,
   dragEnabled = false,
   onMoveChildAnchor
 }: ChildMarkersProps): React.JSX.Element {
@@ -130,6 +177,7 @@ export function ChildMarkers({
           key={child.id}
           child={child}
           viewport={viewport}
+          parentVectorBounds={parentVectorBounds}
           dragEnabled={dragEnabled}
           onMoveChildAnchor={onMoveChildAnchor}
         />

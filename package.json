@@ -1,6 +1,6 @@
 {
   "name": "shelter-manager",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Portable desktop app for mapping bomb shelters, groups, and manual assignments with straight-line coverage radii and a Hebrew RTL UI",
   "main": "./out/main/index.js",
   "author": "Oz Shoshani",
@@ -35,6 +35,8 @@
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
     "lucide-react": "^1.93.0",
+    "maplibre-gl": "^6.23.1",
+    "pmtiles": "^4.5.0",
     "stylis": "^4.4.0",
     "stylis-plugin-rtl": "^2.1.1",
     "zustand": "^5.1.0"

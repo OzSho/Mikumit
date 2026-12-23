@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -9,12 +9,12 @@ import type {
   SaveResult
 } from '../../shared/data/adapter'
 import { createEmptyProject } from '../../shared/data/createEmptyProject'
+import { writeMockPmtiles } from '../../shared/data/vectorPacksTestHelper'
 import type { ImageStore } from './imageStore'
-import { MAP_SOURCE_FILE_NAME } from '../../shared/data/mapSourceConfig'
 import {
   registerDataIpc,
   registerMapIpc,
-  registerMapSourceIpc,
+  registerVectorPacksIpc,
   validateImportImageArg,
   validateMapSrcArg,
   validateSavePayload
@@ -24,7 +24,8 @@ type IpcHandler = (...args: unknown[]) => unknown
 
 const electronMock = vi.hoisted(() => ({
   handlers: new Map<string, IpcHandler>(),
-  fromWebContents: vi.fn(() => null)
+  fromWebContents: vi.fn(() => null),
+  showOpenDialog: vi.fn()
 }))
 
 vi.mock('electron', () => ({
@@ -35,6 +36,9 @@ vi.mock('electron', () => ({
   },
   BrowserWindow: {
     fromWebContents: electronMock.fromWebContents
+  },
+  dialog: {
+    showOpenDialog: electronMock.showOpenDialog
   }
 }))
 
@@ -94,6 +98,7 @@ beforeEach(() => {
   electronMock.handlers.clear()
   electronMock.fromWebContents.mockClear()
   electronMock.fromWebContents.mockReturnValue(null)
+  electronMock.showOpenDialog.mockReset()
 })
 
 describe('registerDataIpc', () => {
@@ -269,107 +274,137 @@ describe('map IPC validators', () => {
   })
 })
 
-describe('registerMapSourceIpc', () => {
-  const validConfig = {
-    schemaVersion: 1 as const,
-    serverUrl: 'https://myserver/api/raster/v1/wmts',
-    layer: 'my-layer',
-    token: 'secret-token'
-  }
 
-  async function withTempAdapter(
-    run: (adapter: RepositoryAdapter, dir: string) => Promise<void>
+describe('registerVectorPacksIpc', () => {
+  async function withPackAdapter(
+    run: (adapter: ReturnType<typeof makeAdapter>, dir: string) => Promise<void>
   ): Promise<void> {
-    const dir = await mkdtemp(join(tmpdir(), 'shelter-map-source-ipc-'))
+    const dir = await mkdtemp(join(tmpdir(), 'shelter-packs-ipc-'))
     try {
-      const base = makeAdapter()
-      base.getLocation.mockResolvedValue({
+      const adapter = makeAdapter()
+      adapter.getLocation.mockResolvedValue({
         path: join(dir, 'shelter-data.json'),
         isFallback: false
       })
-      await run(base, dir)
+      await run(adapter, dir)
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
   }
 
-  it('registers exactly the two map-source channels', () => {
-    registerMapSourceIpc(makeAdapter())
-
-    expect([...electronMock.handlers.keys()].sort()).toEqual(['mapSource:read', 'mapSource:write'])
+  it('registers exactly the four pack channels', () => {
+    registerVectorPacksIpc(makeAdapter())
+    expect([...electronMock.handlers.keys()].sort()).toEqual([
+      'packs:delete',
+      'packs:getTile',
+      'packs:list',
+      'packs:pickAndImport'
+    ])
   })
 
-  it('reads null when map-source.json is missing', async () => {
-    await withTempAdapter(async (adapter) => {
-      registerMapSourceIpc(adapter)
-      await expect(electronMock.handlers.get('mapSource:read')?.({})).resolves.toEqual({
-        config: null
+  it('lists packs from the data directory', async () => {
+    await withPackAdapter(async (adapter, dir) => {
+      registerVectorPacksIpc(adapter)
+      const source = join(dir, 'picked.pmtiles')
+      await writeMockPmtiles(source, { z: 17, x: 1, y: 2 })
+      electronMock.showOpenDialog.mockResolvedValue({
+        canceled: false,
+        filePaths: [source]
       })
-    })
-  })
-
-  it('writes and reads back the config beside the data file', async () => {
-    await withTempAdapter(async (adapter, dir) => {
-      registerMapSourceIpc(adapter)
-      const result = await electronMock.handlers.get('mapSource:write')?.(
+      const imported = await electronMock.handlers.get('packs:pickAndImport')?.(
         {},
-        { config: validConfig }
+        undefined
       )
-      expect(result).toEqual({ saved: true })
+      expect(imported).toMatchObject({ copiedTo: expect.stringContaining('.pmtiles') })
 
-      const raw = await readFile(join(dir, MAP_SOURCE_FILE_NAME), 'utf8')
-      expect(JSON.parse(raw)).toEqual(validConfig)
-
-      await expect(electronMock.handlers.get('mapSource:read')?.({})).resolves.toEqual({
-        config: validConfig
+      const listed = await electronMock.handlers.get('packs:list')?.({})
+      expect(listed).toMatchObject({
+        packs: [
+          {
+            fileName: 'picked.pmtiles',
+            header: { minZoom: 17, maxZoom: 17, tileType: 1 }
+          }
+        ]
       })
     })
   })
 
-  it('rejects invalid write payloads without writing or echoing the token', async () => {
-    await withTempAdapter(async (adapter) => {
-      registerMapSourceIpc(adapter)
-      const handler = electronMock.handlers.get('mapSource:write')
-      const invalidPayloads: unknown[] = [
-        null,
-        [],
-        {},
-        { config: null },
-        { config: { ...validConfig, serverUrl: 'ftp://bad' } },
-        { config: { ...validConfig, layer: '' } },
-        { config: { ...validConfig, serverUrl: 'ftp://bad', token: 'super-secret-value' } },
-        { config: { ...validConfig, token: '' } }
-      ]
+  it('returns null when the pack picker is cancelled', async () => {
+    await withPackAdapter(async (adapter) => {
+      registerVectorPacksIpc(adapter)
+      electronMock.showOpenDialog.mockResolvedValue({ canceled: true, filePaths: [] })
+      await expect(electronMock.handlers.get('packs:pickAndImport')?.({})).resolves.toBeNull()
+    })
+  })
 
-      for (const payload of invalidPayloads) {
-        const result = await handler?.({}, payload)
-        expect(result).toEqual({ saved: false, error: 'mapSource.invalidConfig' })
-        expect(JSON.stringify(result)).not.toContain('super-secret-value')
+  it('serves tile bytes via packs:getTile', async () => {
+    await withPackAdapter(async (adapter, dir) => {
+      registerVectorPacksIpc(adapter)
+      const source = join(dir, 'tile.pmtiles')
+      const tileBytes = new Uint8Array([4, 5, 6])
+      await writeMockPmtiles(source, { z: 17, x: 1, y: 2, tileBytes })
+      electronMock.showOpenDialog.mockResolvedValue({
+        canceled: false,
+        filePaths: [source]
+      })
+      const imported = (await electronMock.handlers.get('packs:pickAndImport')?.({})) as {
+        packId: string
       }
+      const result = await electronMock.handlers.get('packs:getTile')?.(
+        {},
+        imported.packId,
+        17,
+        1,
+        2
+      )
+      expect(result).toMatchObject({ data: tileBytes })
+      await expect(
+        electronMock.handlers.get('packs:getTile')?.({}, 'bad-id', 17, 1, 2)
+      ).rejects.toThrow(/packs\.invalidPackId/)
     })
   })
 
-  it('returns a generic error key when the write fails', async () => {
-    const adapter = makeAdapter()
-    adapter.getLocation.mockRejectedValue(new Error('no writable dir'))
-    registerMapSourceIpc(adapter)
-
-    await expect(
-      electronMock.handlers.get('mapSource:write')?.({}, { config: validConfig })
-    ).resolves.toEqual({ saved: false, error: 'mapSource.writeFailed' })
+  it('blocks delete while a persisted map node references the pack', async () => {
+    await withPackAdapter(async (adapter, dir) => {
+      registerVectorPacksIpc(adapter)
+      const source = join(dir, 'delete.pmtiles')
+      await writeMockPmtiles(source)
+      electronMock.showOpenDialog.mockResolvedValue({
+        canceled: false,
+        filePaths: [source]
+      })
+      const imported = (await electronMock.handlers.get('packs:pickAndImport')?.({})) as {
+        packId: string
+      }
+      adapter.loadAll.mockResolvedValue({
+        ...loadResult,
+        data: {
+          ...createEmptyProject(),
+          mapNodes: [{ id: 'n1', vector: { packId: imported.packId } }]
+        }
+      })
+      await expect(
+        electronMock.handlers.get('packs:delete')?.({}, imported.packId)
+      ).resolves.toEqual({ error: 'packs.inUse' })
+    })
   })
 
-  it('rejects on corrupt map-source.json without leaking content', async () => {
-    await withTempAdapter(async (adapter, dir) => {
-      await writeFile(join(dir, MAP_SOURCE_FILE_NAME), '{"token":"leaked-token", broken', 'utf8')
-      registerMapSourceIpc(adapter)
-
-      await expect(electronMock.handlers.get('mapSource:read')?.({})).rejects.toThrow(
-        /Invalid JSON/
-      )
-      await expect(electronMock.handlers.get('mapSource:read')?.({})).rejects.not.toThrow(
-        /leaked-token/
-      )
+  it('deletes an unreferenced pack', async () => {
+    await withPackAdapter(async (adapter, dir) => {
+      registerVectorPacksIpc(adapter)
+      const source = join(dir, 'delete.pmtiles')
+      await writeMockPmtiles(source)
+      electronMock.showOpenDialog.mockResolvedValue({
+        canceled: false,
+        filePaths: [source]
+      })
+      const imported = (await electronMock.handlers.get('packs:pickAndImport')?.({})) as {
+        packId: string
+      }
+      await expect(
+        electronMock.handlers.get('packs:delete')?.({}, imported.packId)
+      ).resolves.toEqual({ deleted: true })
+      await expect(electronMock.handlers.get('packs:list')?.({})).resolves.toEqual({ packs: [] })
     })
   })
 })

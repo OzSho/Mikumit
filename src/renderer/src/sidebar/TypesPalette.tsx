@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Footprint, ShelterType } from '../../../shared/domain/types'
 import { bboxOf } from '../../../shared/map/stacking'
+import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
@@ -80,8 +81,7 @@ export function TypesPalette(): React.JSX.Element | null {
     activeNodeId !== null
       ? (project.mapNodes.find((node) => node.id === activeNodeId) ?? null)
       : null
-  const pixelsPerMeter = activeNode?.calibration.pixelsPerMeter ?? 0
-  const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
+  const calibrated = activeNode !== null && isCalibratedMapNode(activeNode)
 
   const orderedTypes: ShelterType[] = [
     ...project.shelterTypes.filter((type) => type.builtIn && !type.hidden),

@@ -1,5 +1,6 @@
 import type { MapNode } from '../../../shared/domain/types'
 import { Glasses, Pencil } from 'lucide-react'
+import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
 import { useMapStore, type Tool } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
@@ -21,8 +22,8 @@ export function MapToolbar({
   pendingChildHint,
   childDragHint
 }: MapToolbarProps): React.JSX.Element {
-  const pixelsPerMeter = node.calibration.pixelsPerMeter
-  const calibrated = Number.isFinite(pixelsPerMeter) && pixelsPerMeter > 0
+  const calibrated = isCalibratedMapNode(node)
+  const isVector = node.vector !== undefined
   const appMode = useMapStore((state) => state.appMode)
   const setAppMode = useMapStore((state) => state.setAppMode)
   const isEdit = appMode === 'edit'
@@ -66,13 +67,15 @@ export function MapToolbar({
       </button>
       {isEdit ? (
         <>
-          <button
-            type="button"
-            className={`map-button${tool.kind === 'calibrate' ? ' map-button-active' : ''}`}
-            onClick={() => onSelectTool({ kind: 'calibrate' })}
-          >
-            {he.map.tools.calibrate}
-          </button>
+          {!isVector ? (
+            <button
+              type="button"
+              className={`map-button${tool.kind === 'calibrate' ? ' map-button-active' : ''}`}
+              onClick={() => onSelectTool({ kind: 'calibrate' })}
+            >
+              {he.map.tools.calibrate}
+            </button>
+          ) : null}
           <button
             type="button"
             className={`map-button${tool.kind === 'draw-zone' ? ' map-button-active' : ''}`}

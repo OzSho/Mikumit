@@ -1,3 +1,4 @@
+import { isVectorSourceValid } from './vector/vectorNodes'
 import {
   DOMAIN_DEFAULTS,
   type CoverageZone,
@@ -87,6 +88,7 @@ export function canAddChild(node: MapNode): AddChildPermission {
   if (node.depth >= DOMAIN_DEFAULTS.maxMapDepth) {
     return { allowed: false, reason: 'map.depthLimit' }
   }
+  if (isVectorSourceValid(node.vector)) return { allowed: true }
   const pixelsPerMeter = node.calibration?.pixelsPerMeter
   if (
     typeof pixelsPerMeter !== 'number' ||

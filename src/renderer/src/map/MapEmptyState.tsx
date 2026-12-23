@@ -10,7 +10,7 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export function MapEmptyState(): React.JSX.Element {
+export function MapEmptyState({ onOpenAbout }: { onOpenAbout?: () => void }): React.JSX.Element {
   const project = useProjectStore((state) => state.project)
   const [pick, setPick] = useState<PickImageResult | null>(null)
   const [busy, setBusy] = useState(false)
@@ -70,6 +70,9 @@ export function MapEmptyState(): React.JSX.Element {
         onClick={handleCreateRoot}
       >
         {he.map.empty.createRoot}
+      </button>
+      <button type="button" className="map-button" onClick={() => onOpenAbout?.()}>
+        {he.about.open}
       </button>
       {error !== null ? <p className="modal-error">{error}</p> : null}
       {pick !== null ? (

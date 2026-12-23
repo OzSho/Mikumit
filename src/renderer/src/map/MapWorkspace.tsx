@@ -24,6 +24,7 @@ import {
 } from '../reports/reportUi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
+import { CreateVectorMapDialog } from '../dialogs/CreateVectorMapDialog'
 import { ImportImageDialog } from './ImportImageDialog'
 import { MapBreadcrumb } from './MapBreadcrumb'
 import { MapPane } from './MapPane'
@@ -43,7 +44,6 @@ import { LayerToggles } from '../sidebar/LayerToggles'
 import { SearchBox } from '../sidebar/SearchBox'
 import { TypesPalette } from '../sidebar/TypesPalette'
 import { UncoveredGroupsPanel } from '../sidebar/UncoveredGroupsPanel'
-import { SettingsDialog } from '../settings/SettingsDialog'
 
 type ImportDraft =
   | { kind: 'child'; parent: MapNode; pick: PickImageResult }
@@ -53,13 +53,22 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export function MapWorkspace(): React.JSX.Element {
+export function MapWorkspace({
+  onOpenAbout
+}: {
+  onOpenAbout?: () => void
+} = {}): React.JSX.Element {
   const project = useProjectStore((state) => state.project)
   const activeNodeId = useMapStore((state) => state.activeNodeId)
   const appMode = useMapStore((state) => state.appMode)
+  const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
+  const invalidNodesNoticePending = useProjectStore((state) => state.invalidNodesNoticePending)
+  const dismissInvalidNodesNotice = useProjectStore((state) => state.dismissInvalidNodesNotice)
 
   const [pendingChild, setPendingChild] = useState<PendingChildPlacement | null>(null)
   const [importDraft, setImportDraft] = useState<ImportDraft | null>(null)
+  const [createVectorOpen, setCreateVectorOpen] = useState(false)
+  const [vectorCropParentId, setVectorCropParentId] = useState<ID | null>(null)
   const [importBusy, setImportBusy] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
   const [flowError, setFlowError] = useState<string | null>(null)
@@ -75,7 +84,6 @@ export function MapWorkspace(): React.JSX.Element {
     severity: 'success' | 'error'
     message: string
   } | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const handleOpenReport = (reportType: ReportType, entityId: ID): void => {
     setReportTarget({ reportType, entityId })
@@ -155,12 +163,17 @@ export function MapWorkspace(): React.JSX.Element {
       }))
     }
     setPendingChild((current) => (current !== null && current.parentId !== nodeId ? null : current))
+    setVectorCropParentId((current) => (current === nodeId ? current : null))
     setFlowError(null)
   }
 
   const handleAddChild = (parent: MapNode): void => {
     if (!canAddChild(parent).allowed) return
     setFlowError(null)
+    if (parent.vector !== undefined) {
+      setVectorCropParentId(parent.id)
+      return
+    }
     void window.shelterApi
       .pickImage()
       .then((pick) => {
@@ -317,6 +330,9 @@ export function MapWorkspace(): React.JSX.Element {
     setPendingChild((current) =>
       current !== null && result.deletedIds.has(current.parentId) ? null : current
     )
+    setVectorCropParentId((current) =>
+      current !== null && result.deletedIds.has(current) ? null : current
+    )
   }
 
   return (
@@ -335,7 +351,8 @@ export function MapWorkspace(): React.JSX.Element {
           onExportProjectFolder={handleExportProjectFolder}
           onImportReady={handleImportReady}
           onImportError={handleImportError}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onCreateVectorMap={() => setCreateVectorOpen(true)}
+          onOpenAbout={onOpenAbout}
         />
         <TreePanel project={project} activeNodeId={activeNodeId} onNavigate={navigateTo} />
         <LayerToggles />
@@ -361,6 +378,8 @@ export function MapWorkspace(): React.JSX.Element {
             pendingChild={pendingChild}
             onAnchorPendingChild={handleAnchorChild}
             onCancelPendingChild={() => setPendingChild(null)}
+            vectorCropParentId={vectorCropParentId}
+            onCancelVectorCrop={() => setVectorCropParentId(null)}
           />
         </div>
       </main>
@@ -398,7 +417,6 @@ export function MapWorkspace(): React.JSX.Element {
           </Alert>
         </Snackbar>
       ) : null}
-      {settingsOpen ? <SettingsDialog open onClose={() => setSettingsOpen(false)} /> : null}
       {importSource !== null ? (
         <ImportPreviewDialog
           source={importSource}
@@ -439,6 +457,33 @@ export function MapWorkspace(): React.JSX.Element {
             {exportFolderSnackbar.message}
           </Alert>
         </Snackbar>
+      ) : null}
+      {invalidNodesNoticePending && invalidMapNodes.length > 0 ? (
+        <div className="modal-backdrop" role="presentation">
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="invalid-nodes-notice-title"
+          >
+            <h2 id="invalid-nodes-notice-title">{he.map.invalidNodes.badge}</h2>
+            <p className="modal-body">
+              {he.map.invalidNodes.notice.replace('{count}', String(invalidMapNodes.length))}
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="map-button map-button-primary"
+                onClick={dismissInvalidNodesNotice}
+              >
+                {he.map.invalidNodes.dismiss}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {createVectorOpen ? (
+        <CreateVectorMapDialog open onClose={() => setCreateVectorOpen(false)} />
       ) : null}
       {importDraft !== null ? (
         <ImportImageDialog

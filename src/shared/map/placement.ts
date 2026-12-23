@@ -4,12 +4,14 @@ import type {
   CoverageZone,
   Group,
   ID,
+  MapNode,
   Point2D,
   ProjectSettings,
   Shelter,
   ShelterType
 } from '../domain/types'
 import { polygonArea, polygonCentroid } from './footprint'
+import { nearestAlertAncestor } from './nearestAlert'
 
 const ERROR_MISSING_DEFAULT_AREA = 'placement.missingDefaultAreaM2'
 const DEFAULT_GROUP_PREFIX = 'קבוצה'
@@ -20,7 +22,7 @@ export interface CreateShelterAtInput {
   type: ShelterType
   at: Point2D
   mapNodeId: ID
-  rootAlertSeconds?: number
+  mapNodes: readonly MapNode[]
   label?: string
   settings: Pick<ProjectSettings, 'walkSpeedMps' | 'safetyFactor' | 'fallbackAlertSeconds'>
 }
@@ -43,7 +45,7 @@ export interface CreateCustomPolygonShelterInput {
   points: readonly Point2D[]
   mapNodeId: ID
   capacityPeople: number
-  rootAlertSeconds?: number
+  mapNodes: readonly MapNode[]
   settings: Pick<ProjectSettings, 'walkSpeedMps' | 'safetyFactor' | 'fallbackAlertSeconds'>
   label: string
 }
@@ -59,7 +61,9 @@ function resolvePlacementArea(type: ShelterType): number {
 export function createShelterAt(input: CreateShelterAtInput): Shelter {
   const areaM2 = resolvePlacementArea(input.type)
   const capacityPeople = capacityFromArea(areaM2, input.type.m2PerPerson)
-  const alertSeconds = input.rootAlertSeconds ?? input.settings.fallbackAlertSeconds
+  const alertSeconds =
+    nearestAlertAncestor(input.mapNodeId, input.mapNodes)?.defaultAlertSeconds ??
+    input.settings.fallbackAlertSeconds
   const radiusMeters = defaultRadiusMeters(
     alertSeconds,
     input.settings.walkSpeedMps,
@@ -130,7 +134,9 @@ export function createCustomPolygonShelter(input: CreateCustomPolygonShelterInpu
     x: point.x - centroid.x,
     y: point.y - centroid.y
   }))
-  const alertSeconds = input.rootAlertSeconds ?? input.settings.fallbackAlertSeconds
+  const alertSeconds =
+    nearestAlertAncestor(input.mapNodeId, input.mapNodes)?.defaultAlertSeconds ??
+    input.settings.fallbackAlertSeconds
   const radiusMeters = defaultRadiusMeters(
     alertSeconds,
     input.settings.walkSpeedMps,
