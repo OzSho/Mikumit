@@ -1604,3 +1604,16 @@ the same release page → import the pack → create a vector node → place
 entities → assign → report. Protomaps daily builds and BBBike Israel extracts
 are listed as alternatives for other regions or newer data, with the
 `pmtiles extract` example and a third-party licence note. Status: accepted.
+
+## D150 — Empty-state can create a vector map directly
+
+`MapEmptyState` now renders a "צור מפה וקטורית" button (label reused from
+`he.map.vectorMap.create`) alongside the existing "צור מפה ראשית" image
+upload button, in a small centered `.map-empty-actions` row with the vector
+button first and primary. Clicking it opens the existing
+`CreateVectorMapDialog` unchanged; the dialog's own confirm handler creates
+the root vector node, appends it to `mapNodes`, sets `activeMapNodeId` and
+the active map node, and `App.tsx` switches from the empty state to
+`MapWorkspace` automatically. No new props on `App.tsx`/`ActionsSection`,
+no change to the image-upload flow, About dialog, dialog itself, or
+`types.ts`, and no new dependency. Status: accepted.

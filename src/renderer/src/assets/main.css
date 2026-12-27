@@ -809,6 +809,13 @@ body {
   color: #475569;
 }
 
+.map-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
 .app-root {
   position: relative;
   width: 100%;

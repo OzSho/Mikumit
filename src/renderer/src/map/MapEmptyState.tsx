@@ -3,6 +3,7 @@ import type { PickImageResult } from '../../../shared/data/mapsApi'
 import { he } from '../i18n/he'
 import { useProjectStore } from '../stores/projectStore'
 import { useMapStore } from '../stores/mapStore'
+import { CreateVectorMapDialog } from '../dialogs/CreateVectorMapDialog'
 import { ImportImageDialog } from './ImportImageDialog'
 import { createRootMapNode, defaultNodeNameForDepth } from './mapNodeFactory'
 
@@ -13,6 +14,7 @@ function describeError(error: unknown): string {
 export function MapEmptyState({ onOpenAbout }: { onOpenAbout?: () => void }): React.JSX.Element {
   const project = useProjectStore((state) => state.project)
   const [pick, setPick] = useState<PickImageResult | null>(null)
+  const [createVectorOpen, setCreateVectorOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -63,18 +65,31 @@ export function MapEmptyState({ onOpenAbout }: { onOpenAbout?: () => void }): Re
   return (
     <div className="map-empty">
       <p>{he.map.empty.message}</p>
-      <button
-        type="button"
-        className="map-button map-button-primary"
-        disabled={project === null || busy}
-        onClick={handleCreateRoot}
-      >
-        {he.map.empty.createRoot}
-      </button>
+      <div className="map-empty-actions">
+        <button
+          type="button"
+          className="map-button map-button-primary"
+          disabled={project === null}
+          onClick={() => setCreateVectorOpen(true)}
+        >
+          {he.map.vectorMap.create}
+        </button>
+        <button
+          type="button"
+          className="map-button"
+          disabled={project === null || busy}
+          onClick={handleCreateRoot}
+        >
+          {he.map.empty.createRoot}
+        </button>
+      </div>
       <button type="button" className="map-button" onClick={() => onOpenAbout?.()}>
         {he.about.open}
       </button>
       {error !== null ? <p className="modal-error">{error}</p> : null}
+      {createVectorOpen ? (
+        <CreateVectorMapDialog open onClose={() => setCreateVectorOpen(false)} />
+      ) : null}
       {pick !== null ? (
         <ImportImageDialog
           pick={pick}
