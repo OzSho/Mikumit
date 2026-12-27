@@ -1617,3 +1617,16 @@ the active map node, and `App.tsx` switches from the empty state to
 `MapWorkspace` automatically. No new props on `App.tsx`/`ActionsSection`,
 no change to the image-upload flow, About dialog, dialog itself, or
 `types.ts`, and no new dependency. Status: accepted.
+
+## D151 — Version 1.1.1 and security audit fixes
+
+Bumped `package.json` / `package-lock.json` to `1.1.1`. Contents since
+v1.1.0 (unreleased): empty-state direct vector map creation (D150), plus
+three same-class security hardening fixes — `isHeaderInfo` now validates
+pack index bounds with `isValidBounds` (exported for tests), the
+invalid-node remove button in `TreePanel` is edit-gated to
+`appMode === 'edit'`, and `setWindowOpenHandler` only calls
+`shell.openExternal` for `http(s)` URLs. `CHANGELOG.md` updated; the
+release workflow body is version-agnostic (`github.ref_name`) so no workflow
+change was needed. No `types.ts` change and no new dependency. Status:
+accepted.

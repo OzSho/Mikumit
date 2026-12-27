@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.1.1 — 2026-12-27
+
+### Features
+
+- The empty state can now create a vector map directly ("צור מפה וקטורית"),
+  opening the existing vector map dialog (pack → area → confirm), alongside
+  the existing "צור מפה ראשית" image upload button.
+
+### Security / hardening
+
+- `packs/index.json` header bounds are now validated with `isValidBounds`
+  (finite numbers, latitude ±90, longitude ±180, `north > south`,
+  `east > west`) instead of loose `typeof` checks.
+- The invalid-map-node remove button in the map tree is edit-gated (hidden
+  in use/kiosk mode; the invalid-node row stays visible).
+- Main-process external-link handler only opens `http(s)` URLs; all other
+  schemes are ignored.
+- `isHeaderInfo` is exported and covered by unit tests; `TreePanel` edit
+  gating is covered by renderer tests.
+
+### Release assets
+
+- `mikumit-1.1.1-portable.exe`
+- `mikumit-1.1.1.AppImage`
+- `israel.pmtiles` (~186 MB) — uploaded manually after release creation.
+
 ## v1.1.0 — 2026-12-23
 
 ### Licensing clarity
