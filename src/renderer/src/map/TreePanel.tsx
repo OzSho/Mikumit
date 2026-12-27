@@ -31,6 +31,7 @@ export function TreePanel({
   const toggleNodeCollapsed = useMapStore((state) => state.toggleNodeCollapsed)
   const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
   const removeInvalidMapNode = useProjectStore((state) => state.removeInvalidMapNode)
+  const appMode = useMapStore((state) => state.appMode)
   const [packs, setPacks] = useState<PackListEntry[] | null>(null)
   const vectorPackKey = project.mapNodes
     .map((node) => node.vector?.packId ?? '')
@@ -119,13 +120,15 @@ export function TreePanel({
               <span className="tree-row-name">
                 {entry.name ?? entry.id ?? he.map.invalidNodes.unknownName}
               </span>
-              <button
-                type="button"
-                className="tree-invalid-delete"
-                onClick={() => removeInvalidMapNode(entry.key)}
-              >
-                {he.map.invalidNodes.delete}
-              </button>
+              {appMode === 'edit' ? (
+                <button
+                  type="button"
+                  className="tree-invalid-delete"
+                  onClick={() => removeInvalidMapNode(entry.key)}
+                >
+                  {he.map.invalidNodes.delete}
+                </button>
+              ) : null}
             </div>
           </div>
         ))}

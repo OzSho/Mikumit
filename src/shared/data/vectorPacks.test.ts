@@ -8,6 +8,7 @@ import {
   deletePack,
   getPackTile,
   importPack,
+  isHeaderInfo,
   listPacks,
   resolvePackPath,
   validatePackHeader
@@ -174,5 +175,48 @@ describe('vectorPacks', () => {
     await expect(listPacks(dir)).resolves.toEqual([])
     // Deleting an already-missing pack is harmless.
     await expect(deletePack(dir, packId)).resolves.toBeUndefined()
+  })
+})
+
+describe('isHeaderInfo bounds validation', () => {
+  const header = (bounds: unknown): unknown => ({
+    minZoom: 0,
+    maxZoom: 14,
+    tileType: 1,
+    bounds
+  })
+  const VALID = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
+
+  it('accepts valid bounds and null bounds', () => {
+    expect(isHeaderInfo(header(VALID))).toBe(true)
+    expect(isHeaderInfo(header(null))).toBe(true)
+  })
+
+  it('rejects reversed bounds', () => {
+    expect(isHeaderInfo(header({ ...VALID, north: 32.08, south: 32.09 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, east: 34.77, west: 34.79 }))).toBe(false)
+  })
+
+  it('rejects out-of-range latitude and longitude', () => {
+    expect(isHeaderInfo(header({ ...VALID, north: 999 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, north: 91 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, south: -91 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, east: 999 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, east: 181 }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, west: -181 }))).toBe(false)
+  })
+
+  it('rejects non-finite bounds', () => {
+    expect(isHeaderInfo(header({ ...VALID, north: Infinity }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, south: -Infinity }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, east: NaN }))).toBe(false)
+    expect(isHeaderInfo(header({ ...VALID, west: NaN }))).toBe(false)
+  })
+
+  it('rejects non-object and incomplete bounds', () => {
+    expect(isHeaderInfo(header('36,34'))).toBe(false)
+    expect(isHeaderInfo(header([34.77, 32.08, 34.79, 32.09]))).toBe(false)
+    expect(isHeaderInfo(header(42))).toBe(false)
+    expect(isHeaderInfo(header({ north: 32.09, south: 32.08, east: 34.79 }))).toBe(false)
   })
 })

@@ -7,7 +7,15 @@ import { he } from '../i18n/he'
 const state = vi.hoisted(() => ({
   appMode: 'edit' as 'edit' | 'use',
   collapsedNodeIds: {} as Record<string, true>,
-  toggleNodeCollapsed: () => {}
+  toggleNodeCollapsed: () => {},
+  invalidMapNodes: [] as Array<{
+    key: string
+    raw: unknown
+    id?: string
+    name?: string
+    reason: string
+  }>,
+  removeInvalidMapNode: () => {}
 }))
 
 vi.mock('../stores/mapStore', async (importOriginal) => {
@@ -26,6 +34,20 @@ vi.mock('../stores/mapStore', async (importOriginal) => {
 })
 
 import { TreePanel } from './TreePanel'
+
+vi.mock('../stores/projectStore', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../stores/projectStore')>()
+  const useProjectStore = (
+    selector: (store: {
+      invalidMapNodes: typeof state.invalidMapNodes
+      removeInvalidMapNode: (key: string) => void
+    }) => unknown
+  ): unknown => selector(state)
+  return {
+    ...actual,
+    useProjectStore: useProjectStore as unknown as typeof actual.useProjectStore
+  }
+})
 
 const SRC = 'maps/00000000-0000-0000-0000-000000000000.png'
 
@@ -84,5 +106,35 @@ describe('TreePanel multiple roots and collapse', () => {
     expect(html).not.toContain(he.map.tree.addRoot)
     expect(html).not.toContain(he.map.tree.addChild)
     expect(html).not.toContain(he.map.tree.deleteNode)
+  })
+})
+
+describe('TreePanel invalid-node remove gating', () => {
+  it('shows the invalid-node row and remove button in edit mode', () => {
+    state.appMode = 'edit'
+    state.collapsedNodeIds = {}
+    state.invalidMapNodes = [
+      { key: 'invalid-0', raw: {}, name: 'צומת שבור', reason: 'mapNode.invalidVector' }
+    ]
+    const html = renderTree()
+
+    expect(html).toContain(he.map.invalidNodes.badge)
+    expect(html).toContain('צומת שבור')
+    expect(html).toContain(he.map.invalidNodes.delete)
+    state.invalidMapNodes = []
+  })
+
+  it('keeps the invalid-node row visible but hides the remove button in use mode', () => {
+    state.appMode = 'use'
+    state.collapsedNodeIds = {}
+    state.invalidMapNodes = [
+      { key: 'invalid-0', raw: {}, name: 'צומת שבור', reason: 'mapNode.invalidVector' }
+    ]
+    const html = renderTree()
+
+    expect(html).toContain(he.map.invalidNodes.badge)
+    expect(html).toContain('צומת שבור')
+    expect(html).not.toContain(he.map.invalidNodes.delete)
+    state.invalidMapNodes = []
   })
 })

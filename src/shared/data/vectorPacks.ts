@@ -3,6 +3,7 @@ import { constants as fsConstants } from 'node:fs'
 import { copyFile, mkdir, open, readdir, readFile, rename, rm, stat, unlink } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import type { PMTiles, Source } from 'pmtiles'
+import { isValidBounds } from '../map/vector/geoFrame'
 import {
   PACK_FILE_EXTENSION,
   PACKS_DIR_NAME,
@@ -86,19 +87,13 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isHeaderInfo(value: unknown): value is PackHeaderInfo {
+export function isHeaderInfo(value: unknown): value is PackHeaderInfo {
   if (!isPlainObject(value)) return false
   if (typeof value.minZoom !== 'number' || typeof value.maxZoom !== 'number') return false
   if (typeof value.tileType !== 'number') return false
   const bounds = value.bounds
   if (bounds === null) return true
-  if (!isPlainObject(bounds)) return false
-  return (
-    typeof bounds.north === 'number' &&
-    typeof bounds.south === 'number' &&
-    typeof bounds.east === 'number' &&
-    typeof bounds.west === 'number'
-  )
+  return isValidBounds(bounds)
 }
 
 function isIndexEntry(value: unknown): value is PackIndexEntry {
