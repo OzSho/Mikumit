@@ -1847,3 +1847,13 @@ because production loads `out/renderer/index.html` over `file://` with
 `./logo-header.png` (800×263) as a single `<img>` because its blue/white
 ink is readable on both GitHub themes. `build/icon.icns` stays on the macOS
 template default (macOS is not a packaging target). Status: accepted.
+
+## D158 — Version 1.2.0
+
+Release v1.2.0 (2026-12-29) collects the logo/icon commit (D157) and the
+UI-quality milestone (D152–D156: RTL audit, design tokens, dark mode,
+accessibility gates, Electron axe E2E). `package.json` and
+`package-lock.json` bumped to 1.2.0; `CHANGELOG.md` updated. Pushing tag
+`v1.2.0` triggers the Release workflow (Linux AppImage + Windows portable);
+`israel.pmtiles` is uploaded manually to the GitHub release after creation
+per D147. Status: accepted.

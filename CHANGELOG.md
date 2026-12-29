@@ -1,5 +1,48 @@
 # Changelog
 
+## v1.2.0 — 2026-12-29
+
+### Features
+
+- App icon, favicon, and logo assets (D157): application icon from the
+  symbol-only source (`build/icon.png`, `build/icon-512.png`,
+  `build/icon-256.png`, 6-size `build/icon.ico`, `resources/icon.png` for
+  the Linux window icon), 16/32 px favicons, README header lockup
+  (`src/renderer/public/logo-header.png`), and a theme-aware logo in the
+  About dialog (`logo-light.png` / `logo-dark.png`, Hebrew alt
+  "לוגו מיקומית").
+- Dark mode (D154, D156): mirrored light/dark palettes with a
+  light → dark → system toggle in the action bar, persisted in
+  `localStorage` (`mikumit.theme`) and applied before first render with no
+  theme flash. Map content, user-chosen colors, and report/PDF output stay
+  unthemed deliberately.
+- Design tokens (D153): single palette source (`theme/tokens.ts`) exposed
+  as `--mk-*` CSS variables and `useAppPalette()`, WCAG-checked contrast
+  for both themes (`theme/contrast.test.ts`), no color literals left in
+  `main.css`.
+- RTL audit (D152): explicit `dir="rtl"` on all portals, logical CSS
+  properties, `<bdi>`/Unicode bidi isolation for mixed numbers and paths,
+  LTR SVG coordinate math with per-element RTL text, direction-aware tree
+  glyphs.
+
+### Accessibility
+
+- WCAG 2.2 AA gates (D155): `eslint-plugin-jsx-a11y` with
+  `--max-warnings=0`, `vitest-axe` component tests in both themes (jsdom),
+  Electron Playwright axe E2E in real Chromium (14 checks), keyboard
+  activation for clickable map entities, `useModalFocus` for custom
+  modals, `:focus-visible` rings, reduced-motion support, and
+  `MANUAL-A11Y.md`.
+- New `test:e2e` script and devDependencies: `@playwright/test`,
+  `@axe-core/playwright`, `axe-core`, `vitest-axe`, `jsdom`,
+  `eslint-plugin-jsx-a11y`.
+
+### Release assets
+
+- `mikumit-1.2.0-portable.exe`
+- `mikumit-1.2.0.AppImage`
+- `israel.pmtiles` (~186 MB) — uploaded manually after release creation.
+
 ## v1.1.1 — 2026-12-27
 
 ### Features
