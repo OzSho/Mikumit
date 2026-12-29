@@ -7,6 +7,8 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
 import { he } from '../i18n/he'
+import { useThemeStore } from '../theme/themeStore'
+import { BidiTemplate } from '../ui/Bdi'
 
 export interface AboutDialogProps {
   open: boolean
@@ -34,13 +36,27 @@ function ExternalButton({ href, label }: { href: string; label: string }): React
 }
 
 export function AboutDialog({ open, version, onClose }: AboutDialogProps): React.JSX.Element {
+  const resolvedTheme = useThemeStore((state) => state.resolved)
+  const logoSrc = resolvedTheme === 'dark' ? './logo-dark.png' : './logo-light.png'
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="sm">
       <DialogTitle>{he.about.title}</DialogTitle>
       <DialogContent dividers>
+        <img
+          src={logoSrc}
+          alt={he.about.logoAlt}
+          style={{
+            display: 'block',
+            width: 280,
+            maxWidth: '100%',
+            height: 'auto',
+            margin: '0 auto 16px'
+          }}
+        />
         <Typography variant="h6">{he.app.title}</Typography>
         <Typography variant="body2" gutterBottom>
-          {he.about.versionLine.replace('{version}', version)}
+          <BidiTemplate template={he.about.versionLine} values={{ version }} />
         </Typography>
         <Typography variant="body2" gutterBottom>
           {he.about.codeLicense}

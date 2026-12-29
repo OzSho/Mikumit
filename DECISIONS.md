@@ -1630,3 +1630,220 @@ invalid-node remove button in `TreePanel` is edit-gated to
 release workflow body is version-agnostic (`github.ref_name`) so no workflow
 change was needed. No `types.ts` change and no new dependency. Status:
 accepted.
+
+## D152 — RTL audit: logical CSS, portal direction, bidi isolation, LTR SVG math
+
+The three RTL pieces already wired in M1 remain in place (`<html lang="he"
+dir="rtl">`, `createTheme({ direction: 'rtl' })`, `CacheProvider` with
+`rtlCache` using `stylis-plugin-rtl` + `prefixer`). In addition, every
+Dialog, Menu, Popover, and Snackbar now receives `dir="rtl"` explicitly as
+belt-and-braces alongside `document.dir` and the RTL emotion cache (the
+i18n-rtl skill notes portals inherit `document.dir`; explicit `dir` keeps
+portal content right-to-left even if the document attribute or cache ever
+drifts). All renderer physical CSS longhands were checked: `.dev-corner`
+`left` became `inset-inline-start`; no `marginLeft/Right`,
+`paddingLeft/Right`, `borderLeft/Right`, corner radii, or physical
+`textAlign` remain. Two physical `left:` values remain intentionally —
+`CreateVectorMapDialog` and `MapPane` vector-crop drag-selection rectangles
+use pointer `clientX/clientY` deltas relative to the preview box, which are
+physical pixel coordinates by design (commented at each site). Directional
+icons were classified: only `Glasses`, `Pencil`, `FileText`, `FolderDown`,
+`FolderPlus`, `FolderUp`, `Info`, `Map`, `Plus`, `Save`, `Trash2` are used
+and none are directional, so no icon mirroring is needed; the `TreePanel`
+collapse glyph is now direction-aware (`▸` LTR / `◂` RTL, `▾` expanded).
+
+Mixed-direction content is isolated with `<bdi>` via `src/renderer/src/ui/Bdi.tsx`
+(`Bdi`, `BidiTemplate`) and Unicode isolates (U+2066…U+2069) via
+`src/renderer/src/ui/bidi.ts` (`isolateBidiText`, `formatBidiTemplate`) for
+attributes, SVG `<title>`/`<text>`, string-only props, and formatter helpers.
+Numbers, coordinates, dates, times, percentages, counts, versions, paths,
+and hex color codes inside Hebrew strings are wrapped; time-range strings in
+`panels/format.ts` and SVG map tooltips/measure labels are isolated. Time
+inputs and numeric coordinate inputs are `dir="ltr"`. The SVG map pane keeps
+coordinate math LTR: `.map-svg` has `direction: ltr; unicode-bidi: isolate;`,
+Hebrew SVG `<text>` elements (group labels, zone labels, child markers,
+missing-image text) carry `dir="rtl"` individually, and the measure label is
+`dir="ltr"`. `react-svg-dir.d.ts` augments React's `SVGAttributes` with the
+standard `dir` attribute (React's SVG typings omit it). No entity, map,
+domain, report, import, or export behavior changed; no dependency added;
+`types.ts` untouched. Status: accepted.
+
+## D153 — Design tokens: palette, CSS variables, spacing, radius, elevation, typography
+
+`src/renderer/src/theme/tokens.ts` is the single source of palette tokens for
+light and dark (`LIGHT_PALETTE`, `DARK_PALETTE`) with identical custom key
+sets under `palette.custom` (border, focusRing, selection, surface, swatch,
+overlay, map, report). `theme.ts` builds `lightTheme`/`darkTheme` through
+`createTheme({ direction: 'rtl', palette, shape.borderRadius: 4,
+spacing: 8, typography.fontFamily: Heebo })`; `theme` remains the light
+export. `MUI` `Palette`/`PaletteOptions` are augmented in
+`theme/muiPalette.d.ts`; `useAppPalette()` returns the active custom tokens
+with a light-token fallback for isolated unit tests.
+
+`theme/applyCssVars.ts` converts the active theme into `--mk-*` CSS custom
+properties (every palette color, custom token flattening, spacing steps in
+8px units, radii, typography scale, shadow aliases) and `main.tsx` applies
+them synchronously before the first render (dark switching follows in S3).
+`main.css` now contains no hex/rgb literals: every color, rgba, shadow,
+radius, font size, gap/padding/margin references `--mk-*` variables. A
+single radius family is used (`--mk-radius-sm` = `theme.shape.borderRadius`
+= 4px for controls, `--mk-radius-md` = 8px for cards/dialogs/popovers,
+`--mk-radius-pill`/`--mk-radius-circle` for pills/dots); existing 6px/10px
+radii were consolidated to the 4px/8px family. Elevation uses
+`theme.shadows` aliases (`--mk-shadow-1`, `--mk-shadow-2`,
+`--mk-shadow-popover`, `--mk-shadow-dialog`). Typography is consolidated to
+four CSS tokens (`--mk-font-xs/sm/md/lg`); the `:root { font-size: 150% }`
+global text scale (D103) and Heebo theme font are unchanged. Spacing values
+are expressed in `theme.spacing` steps via CSS variables that preserve the
+current px equivalents (e.g. 6px = `--mk-space-0-75`) so layout does not
+jump; `1px` hairline borders remain literal.
+
+All component color literals under `src/renderer` were moved to
+`theme.palette` custom/MUI tokens via `useAppPalette()` (map SVG layers,
+markers, child markers, ghost, radius, zone, stacked badge, measure/
+calibration tools, ShelterLayer full-badge uses `theme.palette.error`).
+Deliberate non-themed exceptions (unchanged): `src/shared/reports/**`
+(light-only report HTML/PDF document and CSS), `src/shared/map/coverageHeat.ts`
+(map visualization palette like user colors), SPEC §12 seed colors in
+`createEmptyProject`, and the default colour for a new shelter type
+(`#1565C0` in `ShelterTypeDialog`) which is user data.
+
+`theme/contrast.ts` is a pure WCAG 2.x helper (`parseColor`,
+`compositeColor`, `relativeLuminance`, `contrastRatio`, `meetsAA`) with
+reference-pair tests. `theme/contrast.test.ts` checks both themes:
+text tokens ≥ 4.5:1; `*.main` vs `contrastText` ≥ 4.5:1; semantic surface
+text pairs ≥ 4.5:1; selection/link/primary accents ≥ 4.5:1/3:1; control
+border and focus ring ≥ 3:1; light/dark custom key parity; and map tokens
+at documented thresholds — `map.entityHalo` (white in both themes) ≥ 3:1
+against worst-case dark map backgrounds (`#000000`, `#121212`, `#1e1e1e`);
+`map.groupLabel` vs `map.canvas` ≥ 4.5:1; `map.labelHalo` vs `map.groupLabel`
+≥ 3:1 with `map.labelHalo` vs `map.canvas` recorded as a near-canvas knockout
+(≥ 1:1 by design); `map.stackBadgeText` vs `map.stackBadgeBg` ≥ 4.5:1 in
+both themes; `map.groupBadgeText` vs `map.groupMarker` ≥ 4.5:1;
+`map.placeholderText` vs `map.placeholderFill` ≥ 4.5:1; fixed-white
+attribution text vs background composited over black ≥ 4.5:1; report text
+vs report paper ≥ 4.5:1. `warning.main` darkened to `#8a4b00` (6.80:1 on
+white; MUI's default warning failed AA), `info.main` set to `#01579b`
+(7.40:1 on white), `error.main`/`success.main` verified. No `types.ts`
+change, no new dependency, no entity/map/report/import/export behavior
+change. Status: accepted.
+
+## D154 — Dark mode: mirrored themes, toggle, persistence, halo instead of recolor
+
+Adds a dark palette (`DARK_PALETTE`) with the same keys/structure as light
+(`LIGHT_PALETTE`), including every `palette.custom.*` token. `theme.ts`
+exports `lightTheme` and `darkTheme`; `ThemeRoot` swaps them with
+`palette.mode` light/dark, keeps `direction: 'rtl'` and the RTL emotion cache,
+applies `--mk-*` CSS variables and `color-scheme` in a layout effect, and
+listens to `prefers-color-scheme` while preference is `'system'`. Preference
+is `'light' | 'dark' | 'system'`, persisted in `localStorage` under
+`mikumit.theme`, default `'system'`, read/validated on boot (unknown values
+fall back to `'system'`) and applied synchronously in `main.tsx` before the
+first render (no inline script; CSP unchanged). The toggle lives in
+`ActionsSection` (visible in both edit and view modes) and cycles
+`light → dark → system` using Lucide `Sun`/`Moon`/`Monitor` icons (all
+non-directional); tooltip and `aria-label` come from `he.theme`
+(`מצב תצוגה`, `בהיר`, `כהה`, `לפי המערכת`). Choosing the 3-state cycle keeps
+the default `'system'` reachable; a 2-state toggle would abandon it.
+
+What is NOT themed: map content (uploaded images, PMTiles vector tiles,
+MapLibre canvas), user-chosen shelter type colours, zone colours, and
+coverage heat colours (all remain as chosen/rendered); report HTML/PDF
+preview and PDF output stay light-paper (fixed `report.paper`/`report.text`
+tokens); the vector-map attribution corner keeps its fixed white background
+and dark text in both themes for ODbL legibility; the dev-only corner keeps
+its own overlay tokens. SVG entity strokes keep user-chosen colours: a
+width-extended `map.entityHalo` underlay outline (white in both themes;
+invisible on light maps, visible on dark maps) is drawn behind shelter
+footprints/polygons and zone polygons with `pointer-events="none"` so clicks
+still hit the real shape; app-chosen SVG labels use theme tokens and dark
+label halos. Contrast is verified for both themes in `contrast.test.ts`
+(including map tokens) and the map halo check against worst-case dark map
+backgrounds. No `types.ts` change; no new dependency; no entity/map/report
+behavior change. Status: accepted.
+
+## D156 — Theme preference is not ProjectData
+
+Theme preference is a viewer/device preference stored in `localStorage`
+(`mikumit.theme`), not in `ProjectData` (`shelter-data.json`) and not in the
+project folder; it does not travel with an exported/imported project or USB
+data folder. It is read and applied before first render to avoid a theme
+flash, and survives app restarts. This differs deliberately from edit/view
+mode, which remains session-only per D058. Status: accepted.
+
+## D155 — Accessibility gates: jsx-a11y, vitest-axe, Electron axe E2E, focus/motion, manual checklist
+
+WCAG 2.2 AA is the target. Three automated gates plus a manual checklist:
+(1) `eslint-plugin-jsx-a11y@6.10.2` flat-config recommended rules plus
+explicit error rules (`alt-text`, `aria-props`, `aria-proptypes`, `aria-role`,
+`control-has-associated-label`, `label-has-associated-control`,
+`no-noninteractive-element-interactions`, `click-events-have-key-events`,
+`no-static-element-interactions`, `media-has-caption`, `anchor-is-valid`) and
+`eslint --cache . --max-warnings=0`; the plugin has no `button-name`/`label`
+rule names — the equivalents are `control-has-associated-label` and
+`label-has-associated-control`, and `control-has-associated-label` ignores
+native inputs whose external `<label htmlFor>` association is enforced by
+`label-has-associated-control`. Findings fixed: `autoFocus` props replaced by
+programmatic refs/effects (CustomPolygonShelterDialog, NameDialog,
+CalibrationDialog, ImportImageDialog, MapPane crop modal); StackedMarker
+popover `div onClick` moved to Popover `slotProps.paper` stopPropagation;
+progressbar got `aria-labelledby`/`aria-valuenow`; clickable SVG entities
+(GroupLayer, ShelterLayer rect/polygon, ZoneLayer, StackedMarker badge) got
+`role="button"`, `tabIndex={0}`, Hebrew `aria-label`, and Enter/Space
+activation (new `he.map.entities.stackBadgeLabel`; GroupLayer visual text is
+DOM-ordered to match its aria-label so `label-content-name-mismatch` passes);
+ReportPreviewDialog scrollable DialogContent got `tabIndex={0}`; 32
+pre-existing Prettier warnings cleared in a separate mechanical `eslint . --fix`
+formatting pass. (2) `vitest-axe@0.1.0` + `axe-core@4.14.1` + approved `jsdom`
+devDependency: component a11y tests use per-file
+`// @vitest-environment jsdom` (existing node-env tests unaffected) and run
+16 component/interaction tests in both light and dark themes (Button,
+IconButton, Dialog, TextField, Menu, Popover, Tooltip, Switch, Checkbox,
+RadioGroup, Select, Alert, Snackbar, CircularProgress, AttributionCorner,
+ShelterLayer halo+keyboard interaction proving the halo has
+`pointer-events: none` and clicks/Enter still select the shelter). jsdom has
+no layout/canvas, so `color-contrast` is disabled in jsdom and measured
+contrast is covered by `theme/contrast.test.ts`; page-level best-practice
+rules (`region`, `landmark-one-main`, `page-has-heading-one`) are excluded
+for isolated component renders. (3) `@playwright/test@1.66.1` +
+`@axe-core/playwright@4.14.1` (Electron E2E) scans the built app in real
+Chromium with axe-core WCAG 2.2 AA tags in both themes (empty state, About
+dialog, CreateVectorMapDialog, main map view + tree panel, Shelter form
+dialog, Assignment dialog, Report preview dialog = 14 checks); Playwright's
+Electron context does not support `browserContext.newPage` used internally by
+`AxeBuilder`, so the fixture injects `axe-core/axe.min.js` into the Electron
+page and runs `axe.run(document, ...)` with the same tags (no browser
+download). Internal-only WMTS settings dialog is skipped per public scope;
+native OS pickers and main-process dialogs are not covered. Focus management:
+MUI Dialog defaults are untouched (focus trap/return); custom modal cards use
+a new `useModalFocus` hook (Tab/Shift+Trap, initial focus, optional Escape,
+restore focus) and `:focus-visible` ring uses `--mk-color-focus-ring`; no
+custom `outline: none/0`. Reduced motion: global `prefers-reduced-motion`
+CSS override plus MapLibre `reduceMotion` option; d3-zoom has no animated
+transitions. `MANUAL-A11Y.md` documents the keyboard walk in LTR/RTL and both
+themes, NVDA on the packaged Windows `.exe`, the non-themed exceptions, and
+the fact that automated scans cover only part of accessibility. No
+`types.ts` change and no entity/map/report/import/export behavior change; new
+devDependencies are limited to the approved list (+ approved `jsdom`).
+Status: accepted.
+
+## D157 — App icon, favicon, and lockup assets
+
+The app icon (`build/icon.png`, `icon-512.png`, `icon-256.png`, `icon.ico`,
+`resources/icon.png` for the Linux `BrowserWindow` icon) comes from the
+symbol-only source (`only icon without text.png`), not the wordmark lockup:
+the lockup is horizontal (~3:1) and unreadable at 16–32 px. Source PNGs
+already have transparency, so no white-keying was done; faint alpha halo
+noise (alpha ≤ 15) is zeroed before trimming, then the trimmed symbol is
+centred on a transparent square at ~80 % occupancy. `build/icon.ico` carries
+6 sizes (256/128/64/48/32/16) built by Pillow (system python3, no new
+project dependency). Favicons and lockups live in `src/renderer/public/`
+(electron-vite renderer root is `src/renderer`, so Vite's default public dir
+serves at `/` and is copied to `out/renderer`); in-app URLs use `./…`
+because production loads `out/renderer/index.html` over `file://` with
+`base: './'`, where root-absolute paths would break. About dialog shows
+`./logo-light.png` / `./logo-dark.png` (512×512 square, opaque) chosen by
+`useThemeStore` `resolved`; README header uses the trimmed transparent
+`./logo-header.png` (800×263) as a single `<img>` because its blue/white
+ink is readable on both GitHub themes. `build/icon.icns` stays on the macOS
+template default (macOS is not a packaging target). Status: accepted.

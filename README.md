@@ -1,5 +1,7 @@
 # מיקומית (Mikumit)
 
+<img src="src/renderer/public/logo-header.png" width="500" alt="מיקומית">
+
 [![Release workflow](https://github.com/OzSho/Mikumit/actions/workflows/release.yml/badge.svg)](https://github.com/OzSho/Mikumit/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/OzSho/Mikumit)](https://github.com/OzSho/Mikumit/releases/latest)

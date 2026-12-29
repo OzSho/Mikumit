@@ -19,6 +19,12 @@ export const he = {
     viewMode: 'מצב צפיה',
     editMode: 'מצב עריכה'
   },
+  theme: {
+    label: 'מצב תצוגה',
+    light: 'בהיר',
+    dark: 'כהה',
+    system: 'לפי המערכת'
+  },
   actions: {
     title: 'פעולות'
   },
@@ -191,6 +197,7 @@ export const he = {
       groupTooltip: '{label} · {headcount} נפש',
       groupLabel: '{label} · {headcount}',
       stackPopoverTitle: 'מקלטים באותה נקודה',
+      stackBadgeLabel: 'מקלטים באותה נקודה: {count}',
       stackEntry: '{name} · {capacity} נפש · {area} מ״ר'
     }
   },
@@ -508,6 +515,7 @@ export const he = {
   about: {
     open: 'אודות ורישיונות',
     title: 'אודות ורישיונות',
+    logoAlt: 'לוגו מיקומית',
     close: 'סגירה',
     versionLine: 'גרסה {version}',
     appSectionTitle: 'האפליקציה',

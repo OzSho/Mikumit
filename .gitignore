@@ -47,3 +47,10 @@ github-token.txt
 
 # Agent / local tooling state
 .reasonix/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+
+# User's local source-asset folder (pre-processing originals)
+pic/
