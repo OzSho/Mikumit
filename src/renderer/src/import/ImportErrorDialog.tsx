@@ -5,6 +5,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import { he } from '../i18n/he'
+import { Bdi } from '../ui/Bdi'
 
 export interface ImportErrorDialogProps {
   title: string
@@ -18,12 +19,12 @@ export function ImportErrorDialog({
   onClose
 }: ImportErrorDialogProps): React.JSX.Element {
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-label={title}>
+    <Dialog open onClose={onClose} dir="rtl" fullWidth maxWidth="sm" aria-label={title}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         {errors.map((error, index) => (
           <Alert key={`${index}:${error}`} severity="error" sx={{ mb: 1 }}>
-            {error}
+            <Bdi>{error}</Bdi>
           </Alert>
         ))}
       </DialogContent>

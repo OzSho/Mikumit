@@ -97,6 +97,7 @@ describe('ActionsSection (M10)', () => {
     expect(html).toContain(he.import.menuFile)
     expect(html).toContain(he.import.menuFolder)
     expect(html).toContain(he.about.open)
+    expect(html).toContain(`${he.theme.label}: ${he.theme.system}`)
   })
 
   it('hides edit actions, save, and import in view/use mode but keeps report and export', () => {
@@ -117,5 +118,6 @@ describe('ActionsSection (M10)', () => {
     expect(html).toContain(he.reports.exportProject)
     expect(html).toContain(he.reports.exportProjectJson)
     expect(html).toContain(he.about.open)
+    expect(html).toContain(`${he.theme.label}: ${he.theme.system}`)
   })
 })

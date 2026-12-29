@@ -3,6 +3,7 @@ import type { Viewport } from '../../../shared/map/fitViewport'
 import { positionForAggregation } from '../../../shared/map/aggregation'
 import { coverageHeatColor } from '../../../shared/map/coverageHeat'
 import { MAP_FONT_PX } from './mapText'
+import { useAppPalette } from '../theme/useAppPalette'
 import { useEntityDrag } from './useEntityDrag'
 
 export interface ZoneLayerProps {
@@ -19,8 +20,6 @@ export interface ZoneLayerProps {
   onMoveZone?: (zoneId: ID, position: Point2D) => void
 }
 
-const ZONE_DEFAULT_COLOR = '#2563eb'
-const ZONE_SELECTED_STROKE = '#1d4ed8'
 const ZONE_LABEL_FONT_PX = MAP_FONT_PX.zoneLabel
 
 function topLeftPoint(points: readonly Point2D[]): Point2D {
@@ -61,6 +60,7 @@ export function ZoneLayer({
   dragEnabled = false,
   onMoveZone
 }: ZoneLayerProps): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   const selectedZone =
     selectedZoneId === null ? null : (zones.find((zone) => zone.id === selectedZoneId) ?? null)
   const selectedBasePolygon =
@@ -108,20 +108,23 @@ export function ZoneLayer({
                 y: point.y + selectedDragDelta.y
               }))
             : basePolygon
-        const color = zone.color ?? ZONE_DEFAULT_COLOR
+        const color = zone.color ?? mapColors.zoneDefault
         const selected = zone.id === selectedZoneId
         const canDrag = selected && canDragSelected
         const metric = metricsById[zone.id]
         const heatColor =
           heatEnabled && metric !== undefined ? coverageHeatColor(metric.coveragePercent) : null
         const fillColor = heatColor ?? color
-        const strokeColor = selected ? ZONE_SELECTED_STROKE : (heatColor ?? color)
+        const strokeColor = selected ? mapColors.zoneSelected : (heatColor ?? color)
         const fillOpacity = heatColor !== null ? (selected ? 0.4 : 0.3) : selected ? 0.2 : 0.12
         const points = transformedPolygon.map((point) => `${point.x},${point.y}`).join(' ')
         const corner = topLeftPoint(transformedPolygon)
         return (
           <g
             key={zone.id}
+            role="button"
+            tabIndex={0}
+            aria-label={zone.name}
             {...(canDrag ? { 'data-entity-drag': 'true' } : {})}
             style={{ cursor: canDrag ? 'move' : 'pointer' }}
             onPointerDown={canDrag ? drag.handlePointerDown : undefined}
@@ -129,7 +132,24 @@ export function ZoneLayer({
               event.stopPropagation()
               onSelectZone(zone.id)
             }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return
+              event.preventDefault()
+              event.stopPropagation()
+              onSelectZone(zone.id)
+            }}
           >
+            <polygon
+              className="zone-halo"
+              data-entity-halo="true"
+              points={points}
+              fill="none"
+              stroke={mapColors.entityHalo}
+              strokeWidth={selected ? 5 : 3.5}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
             <polygon
               points={points}
               fill={fillColor}
@@ -144,11 +164,12 @@ export function ZoneLayer({
             <text
               x={corner.x}
               y={corner.y - labelOffset}
+              dir="rtl"
               textAnchor="start"
               fontSize={fontSize}
               fontWeight={600}
               fill={fillColor}
-              stroke="#ffffff"
+              stroke={mapColors.labelHalo}
               strokeWidth={3}
               strokeLinejoin="round"
               paintOrder="stroke"

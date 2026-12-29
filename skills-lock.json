@@ -1,10 +1,24 @@
 {
   "skills": {
+    "accessibility-review": {
+      "commit": "42dd24080fce6d731d00e2a1134f398c3da4171b",
+      "computedHash": "0aaf2c00e16118ba446a1a042e0096532026d22b5eb4b4e127bbc7802a734e71",
+      "skillPath": "skills/review/accessibility-review/SKILL.md",
+      "source": "arjunprabhulal/agent-skills",
+      "sourceType": "github"
+    },
     "electron-best-practices": {
       "commit": "e02ec7e226a6e4f8419fd3b88a1d8e472d421b32",
       "computedHash": "b7f894103739114dc610ee76fda37b61e80d25672df708974df12874841e4eec",
       "skillPath": "skills/tech/development/tooling/electron-best-practices/SKILL.md",
       "source": "jwynia/agent-skills",
+      "sourceType": "github"
+    },
+    "i18n-rtl": {
+      "commit": "f971cbfa27f0d1cd9d885bb9ae0f325dbe90dc27",
+      "computedHash": "96424e049d607c9ea065bf9fa820f9f0f12814de102e0b4e527a5b0314ffd764",
+      "skillPath": "plugins/mui-expert/skills/i18n-rtl/SKILL.md",
+      "source": "TheLobbi/claude",
       "sourceType": "github"
     }
   },

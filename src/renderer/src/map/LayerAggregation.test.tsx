@@ -148,7 +148,10 @@ describe('F3 layer aggregation', () => {
     expect(html).toContain('y="21"')
     expect(html).toContain('width="4"')
     expect(html).toContain('height="2"')
-    expect((html.match(/<rect/g) ?? []).length).toBe(1)
+    // Halo underlay + footprint shape for the calibrated shelter.
+    expect((html.match(/<rect/g) ?? []).length).toBe(2)
+    expect(html).toContain('data-entity-halo="true"')
+    expect(html).toContain('pointer-events="none"')
   })
 
   it('transforms group marker positions into the active ancestor frame', () => {

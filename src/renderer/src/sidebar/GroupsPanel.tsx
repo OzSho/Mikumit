@@ -4,6 +4,7 @@ import { nextGroupNumber } from '../../../shared/map/placement'
 import { GroupFormDialog } from '../forms/GroupFormDialog'
 import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
+import { Bdi } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 
@@ -67,7 +68,9 @@ export function GroupsPanel(): React.JSX.Element | null {
               onClick={() => setSelectedEntity({ kind: 'group', id: group.id })}
             >
               <span className="group-row-label">{group.label}</span>
-              <span className="group-row-headcount">{group.headcount}</span>
+              <span className="group-row-headcount">
+                <Bdi>{group.headcount}</Bdi>
+              </span>
             </button>
           ))}
         </div>

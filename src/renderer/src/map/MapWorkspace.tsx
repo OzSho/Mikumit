@@ -6,6 +6,8 @@ import type { ID, MapNode, Point2D } from '../../../shared/domain/types'
 import { deleteMapNodeSubtree } from '../../../shared/map/deleteMapNode'
 import { canAddChild } from '../../../shared/map/treePaths'
 import { he } from '../i18n/he'
+import { useModalFocus } from '../ui/useModalFocus'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
 import { ImportErrorDialog } from '../import/ImportErrorDialog'
 import { ImportPreviewDialog } from '../import/ImportPreviewDialog'
 import {
@@ -64,6 +66,10 @@ export function MapWorkspace({
   const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
   const invalidNodesNoticePending = useProjectStore((state) => state.invalidNodesNoticePending)
   const dismissInvalidNodesNotice = useProjectStore((state) => state.dismissInvalidNodesNotice)
+  const invalidNoticeRef = useModalFocus<HTMLDivElement>(
+    invalidNodesNoticePending && invalidMapNodes.length > 0,
+    { onEscape: dismissInvalidNodesNotice }
+  )
 
   const [pendingChild, setPendingChild] = useState<PendingChildPlacement | null>(null)
   const [importDraft, setImportDraft] = useState<ImportDraft | null>(null)
@@ -410,10 +416,11 @@ export function MapWorkspace({
           open
           autoHideDuration={6000}
           onClose={() => setReportSnackbar(null)}
+          dir="rtl"
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         >
           <Alert severity={reportSnackbar.severity} onClose={() => setReportSnackbar(null)}>
-            {reportSnackbar.message}
+            <Bdi>{reportSnackbar.message}</Bdi>
           </Alert>
         </Snackbar>
       ) : null}
@@ -436,10 +443,11 @@ export function MapWorkspace({
           open
           autoHideDuration={6000}
           onClose={() => setImportSnackbar(null)}
+          dir="rtl"
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         >
           <Alert severity="success" onClose={() => setImportSnackbar(null)}>
-            {importSnackbar}
+            <Bdi>{importSnackbar}</Bdi>
           </Alert>
         </Snackbar>
       ) : null}
@@ -448,27 +456,33 @@ export function MapWorkspace({
           open
           autoHideDuration={6000}
           onClose={() => setExportFolderSnackbar(null)}
+          dir="rtl"
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         >
           <Alert
             severity={exportFolderSnackbar.severity}
             onClose={() => setExportFolderSnackbar(null)}
           >
-            {exportFolderSnackbar.message}
+            <Bdi>{exportFolderSnackbar.message}</Bdi>
           </Alert>
         </Snackbar>
       ) : null}
       {invalidNodesNoticePending && invalidMapNodes.length > 0 ? (
         <div className="modal-backdrop" role="presentation">
           <div
+            ref={invalidNoticeRef}
             className="modal-card"
             role="dialog"
             aria-modal="true"
             aria-labelledby="invalid-nodes-notice-title"
+            tabIndex={-1}
           >
             <h2 id="invalid-nodes-notice-title">{he.map.invalidNodes.badge}</h2>
             <p className="modal-body">
-              {he.map.invalidNodes.notice.replace('{count}', String(invalidMapNodes.length))}
+              <BidiTemplate
+                template={he.map.invalidNodes.notice}
+                values={{ count: invalidMapNodes.length }}
+              />
             </p>
             <div className="modal-actions">
               <button

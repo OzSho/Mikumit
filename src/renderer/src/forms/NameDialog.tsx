@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
@@ -30,15 +30,19 @@ export function NameDialog({
   onCancel
 }: NameDialogProps): React.JSX.Element {
   const [value, setValue] = useState(initialValue)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+  }, [open])
   const trimmed = value.trim()
   const valid = trimmed !== ''
 
   return (
-    <Dialog open={open} onClose={onCancel} fullWidth maxWidth="xs">
+    <Dialog open={open} onClose={onCancel} dir="rtl" fullWidth maxWidth="xs">
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <TextField
-          autoFocus
+          inputRef={inputRef}
           label={label}
           value={value}
           onChange={(event) => setValue(event.target.value)}

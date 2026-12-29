@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { distance } from '../../../shared/domain/geometry'
 import type { Point2D } from '../../../shared/domain/types'
 import { buildCalibrationPreview, parseCalibrationMeters } from '../../../shared/map/calibration'
 import { he } from '../i18n/he'
+import { useModalFocus } from '../ui/useModalFocus'
 
 export interface CalibrationDialogProps {
   pointA: Point2D
@@ -22,6 +23,12 @@ export function CalibrationDialog({
   onCancel
 }: CalibrationDialogProps): React.JSX.Element {
   const [rawMeters, setRawMeters] = useState('')
+  const metersInputRef = useRef<HTMLInputElement | null>(null)
+  const dialogRef = useModalFocus<HTMLDivElement>()
+
+  useEffect(() => {
+    metersInputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -53,10 +60,12 @@ export function CalibrationDialog({
   return (
     <div className="modal-backdrop" role="presentation">
       <div
+        ref={dialogRef}
         className="modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="calibration-dialog-title"
+        tabIndex={-1}
       >
         <h2 id="calibration-dialog-title">{he.map.calibration.title}</h2>
         <form onSubmit={handleSubmit}>
@@ -71,7 +80,7 @@ export function CalibrationDialog({
                 inputMode="decimal"
                 value={rawMeters}
                 onChange={(event) => setRawMeters(event.target.value)}
-                autoFocus
+                ref={metersInputRef}
               />
               <span>{he.map.calibration.meterSuffix}</span>
             </div>
@@ -82,9 +91,9 @@ export function CalibrationDialog({
           <div className="calibration-preview">
             <span>{he.map.calibration.previewLabel}: </span>
             {preview !== null ? (
-              <span dir="ltr">
+              <bdi dir="ltr">
                 {`${formatNumber(preview.pixelDistance)} px = ${formatNumber(preview.meters)} m → ${formatNumber(preview.mmPerPixel)} mm/px`}
-              </span>
+              </bdi>
             ) : (
               <span>—</span>
             )}

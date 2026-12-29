@@ -8,9 +8,12 @@ import {
   FolderUp,
   Info,
   Map as MapIcon,
+  Monitor,
+  Moon,
   Pencil,
   Plus,
   Save,
+  Sun,
   Trash2
 } from 'lucide-react'
 import type { ID, MapNode, ProjectData } from '../../../shared/domain/types'
@@ -23,6 +26,7 @@ import { he } from '../i18n/he'
 import { DeleteNodeDialog } from '../map/DeleteNodeDialog'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
+import { useThemeStore } from '../theme/themeStore'
 
 export interface ActionsSectionProps {
   project: ProjectData
@@ -57,6 +61,11 @@ export function ActionsSection({
 }: ActionsSectionProps): React.JSX.Element {
   const appMode = useMapStore((state) => state.appMode)
   const isEdit = appMode === 'edit'
+  const themeMode = useThemeStore((state) => state.mode)
+  const cycleThemeMode = useThemeStore((state) => state.cycleMode)
+  const themeModeLabel =
+    themeMode === 'light' ? he.theme.light : themeMode === 'dark' ? he.theme.dark : he.theme.system
+  const themeToggleLabel = `${he.theme.label}: ${themeModeLabel}`
   const saveNow = useProjectStore((state) => state.saveNow)
   const [renameOpen, setRenameOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -213,6 +222,21 @@ export function ActionsSection({
         <button
           type="button"
           className="actions-button"
+          title={themeToggleLabel}
+          aria-label={themeToggleLabel}
+          onClick={cycleThemeMode}
+        >
+          {themeMode === 'light' ? (
+            <Sun size={18} aria-hidden="true" />
+          ) : themeMode === 'dark' ? (
+            <Moon size={18} aria-hidden="true" />
+          ) : (
+            <Monitor size={18} aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          className="actions-button"
           title={he.about.open}
           aria-label={he.about.open}
           onClick={() => onOpenAbout?.()}
@@ -225,6 +249,7 @@ export function ActionsSection({
           anchorEl={importAnchor}
           open={importAnchor !== null}
           onClose={() => setImportAnchor(null)}
+          dir="rtl"
         >
           <MenuItem
             disabled={importBusy}
@@ -250,6 +275,7 @@ export function ActionsSection({
         anchorEl={exportAnchor}
         open={exportAnchor !== null}
         onClose={() => setExportAnchor(null)}
+        dir="rtl"
       >
         <MenuItem
           onClick={() => {

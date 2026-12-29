@@ -51,6 +51,7 @@ export function RootAlertEditor({
       <input
         id="root-alert-seconds"
         type="number"
+        dir="ltr"
         min={1}
         step="any"
         value={raw}

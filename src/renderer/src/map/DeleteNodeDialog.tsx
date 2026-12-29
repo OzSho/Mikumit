@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import type { MapNode } from '../../../shared/domain/types'
 import type { NodeReferenceCounts } from '../../../shared/map/treePaths'
 import { he } from '../i18n/he'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
+import { useModalFocus } from '../ui/useModalFocus'
 
 export interface DeleteNodeDialogProps {
   node: MapNode
@@ -10,13 +12,19 @@ export interface DeleteNodeDialogProps {
   onCancel: () => void
 }
 
-function formatReferenceCounts(references: NodeReferenceCounts): string {
-  return he.map.delete.referenceCounts
-    .replace('{nodes}', String(references.nodes))
-    .replace('{shelters}', String(references.shelters))
-    .replace('{groups}', String(references.groups))
-    .replace('{zones}', String(references.coverageZones))
-    .replace('{assignments}', String(references.assignments))
+function formatReferenceCounts(references: NodeReferenceCounts): React.JSX.Element {
+  return (
+    <BidiTemplate
+      template={he.map.delete.referenceCounts}
+      values={{
+        nodes: references.nodes,
+        shelters: references.shelters,
+        groups: references.groups,
+        zones: references.coverageZones,
+        assignments: references.assignments
+      }}
+    />
+  )
 }
 
 export function DeleteNodeDialog({
@@ -25,6 +33,7 @@ export function DeleteNodeDialog({
   onConfirm,
   onCancel
 }: DeleteNodeDialogProps): React.JSX.Element {
+  const dialogRef = useModalFocus<HTMLDivElement>()
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return
@@ -38,13 +47,19 @@ export function DeleteNodeDialog({
   return (
     <div className="modal-backdrop" role="presentation">
       <div
+        ref={dialogRef}
         className="modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-node-dialog-title"
+        tabIndex={-1}
       >
         <h2 id="delete-node-dialog-title">{he.map.delete.title}</h2>
-        <p className="modal-body">{`${he.map.delete.body} (${node.name})`}</p>
+        <p className="modal-body">
+          {`${he.map.delete.body} (`}
+          <Bdi>{node.name}</Bdi>
+          {')'}
+        </p>
         {references.total > 0 ? (
           <div className="modal-warning" role="alert">
             <strong>{he.map.delete.warningTitle}</strong>

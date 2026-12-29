@@ -1,5 +1,6 @@
 import type { ID, MapNode, Shelter } from '../../../shared/domain/types'
 import { positionForAggregation } from '../../../shared/map/aggregation'
+import { useAppPalette } from '../theme/useAppPalette'
 
 export interface RadiusLayerProps {
   shelters: readonly Shelter[]
@@ -8,14 +9,13 @@ export interface RadiusLayerProps {
   calibrated: boolean
 }
 
-const RADIUS_STROKE = '#64748b'
-
 export function RadiusLayer({
   shelters,
   nodes,
   activeNodeId,
   calibrated
 }: RadiusLayerProps): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   if (!calibrated || activeNodeId === null) return null
 
   return (
@@ -35,7 +35,7 @@ export function RadiusLayer({
             cy={center.y}
             r={shelter.radiusMeters}
             fill="none"
-            stroke={RADIUS_STROKE}
+            stroke={mapColors.radiusStroke}
             strokeWidth={1}
             strokeDasharray="6 4"
             strokeOpacity={0.8}

@@ -22,6 +22,8 @@ import {
 import { buildProtomapsStyle } from '../../../shared/map/vector/protomapsStyle'
 import { fitVectorPane, viewportToMapLibre } from '../../../shared/map/vector/viewportBridge'
 import { he } from '../i18n/he'
+import { BidiTemplate } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { AttributionCorner } from '../map/AttributionCorner'
 import { createRootVectorMapNode, defaultVectorNodeName } from '../map/mapNodeFactory'
 import { ensureVectorProtocol } from '../map/vectorProtocol'
@@ -106,7 +108,7 @@ function describePackError(error: unknown): string {
   if (message.includes('packs.unsupportedTileType')) return strings.invalidPackType
   if (message.includes('packs.invalidPack')) return strings.invalidPack
   if (message.includes('packs.invalidExtension')) return strings.invalidPack
-  return strings.importError.replace('{message}', message)
+  return formatBidiTemplate(strings.importError, { message })
 }
 
 export interface CreateVectorMapDialogProps {
@@ -324,7 +326,7 @@ export function CreateVectorMapDialog({
     selectedPack !== null && bounds !== null && name.trim() !== '' && !importing && !orderingError
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="md">
       <DialogTitle>{strings.title}</DialogTitle>
       <DialogContent dividers>
         {packs !== null && packs.length === 0 ? (
@@ -391,6 +393,7 @@ export function CreateVectorMapDialog({
                   <div
                     className="vector-preview-selection"
                     style={{
+                      // Physical pointer coordinates relative to the preview box.
                       left: Math.min(dragRect.startX, dragRect.currentX),
                       top: Math.min(dragRect.startY, dragRect.currentY),
                       width: Math.abs(dragRect.currentX - dragRect.startX),
@@ -426,9 +429,13 @@ export function CreateVectorMapDialog({
 
             {sizeMeters !== null ? (
               <p className="vector-dialog-size">
-                {strings.sizeLabel
-                  .replace('{width}', sizeMeters.width.toFixed(1))
-                  .replace('{height}', sizeMeters.height.toFixed(1))}
+                <BidiTemplate
+                  template={strings.sizeLabel}
+                  values={{
+                    width: sizeMeters.width.toFixed(1),
+                    height: sizeMeters.height.toFixed(1)
+                  }}
+                />
               </p>
             ) : null}
             {tooLarge ? <Alert severity="warning">{strings.sizeWarning}</Alert> : null}

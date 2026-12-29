@@ -3,6 +3,7 @@ import type { Footprint, ShelterType } from '../../../shared/domain/types'
 import { bboxOf } from '../../../shared/map/stacking'
 import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
+import { Bdi } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 import { TypeManagerPanel } from './TypeManagerPanel'
@@ -58,13 +59,17 @@ function FootprintThumbnail({
   )
 }
 
-function footprintDims(footprint: Footprint): string {
+function footprintDims(footprint: Footprint): React.JSX.Element {
   if (footprint.kind === 'rect') {
-    return he.palette.footprintRect
-      .replace('{width}', String(footprint.widthM))
-      .replace('{height}', String(footprint.heightM))
+    return (
+      <Bdi>
+        {he.palette.footprintRect
+          .replace('{width}', String(footprint.widthM))
+          .replace('{height}', String(footprint.heightM))}
+      </Bdi>
+    )
   }
-  return he.palette.footprintPolygon
+  return <Bdi>{he.palette.footprintPolygon}</Bdi>
 }
 
 export function TypesPalette(): React.JSX.Element | null {

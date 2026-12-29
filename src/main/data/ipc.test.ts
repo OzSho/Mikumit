@@ -274,7 +274,6 @@ describe('map IPC validators', () => {
   })
 })
 
-
 describe('registerVectorPacksIpc', () => {
   async function withPackAdapter(
     run: (adapter: ReturnType<typeof makeAdapter>, dir: string) => Promise<void>
@@ -311,10 +310,7 @@ describe('registerVectorPacksIpc', () => {
         canceled: false,
         filePaths: [source]
       })
-      const imported = await electronMock.handlers.get('packs:pickAndImport')?.(
-        {},
-        undefined
-      )
+      const imported = await electronMock.handlers.get('packs:pickAndImport')?.({}, undefined)
       expect(imported).toMatchObject({ copiedTo: expect.stringContaining('.pmtiles') })
 
       const listed = await electronMock.handlers.get('packs:list')?.({})

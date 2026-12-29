@@ -1,6 +1,7 @@
 import type { Point2D, ShelterType } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
 import type { Tool } from '../stores/mapStore'
+import { useAppPalette } from '../theme/useAppPalette'
 
 export interface PlacementGhostProps {
   toolKind: Tool['kind']
@@ -17,6 +18,7 @@ export function PlacementGhost({
   hoverPoint,
   viewport
 }: PlacementGhostProps): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   const scale = viewport.scale
 
   if (toolKind === 'place-shelter' && shelterType !== null && hoverPoint !== null) {
@@ -70,7 +72,7 @@ export function PlacementGhost({
           <polyline
             points={linePoints.map((point) => `${point.x},${point.y}`).join(' ')}
             fill="none"
-            stroke="#2563eb"
+            stroke={mapColors.selection}
             strokeWidth={1.5}
             strokeDasharray="4 3"
             vectorEffect="non-scaling-stroke"
@@ -82,8 +84,8 @@ export function PlacementGhost({
             cx={point.x}
             cy={point.y}
             r={4 / scale}
-            fill="#ffffff"
-            stroke="#2563eb"
+            fill={mapColors.entityHalo}
+            stroke={mapColors.selection}
             strokeWidth={1.5}
             vectorEffect="non-scaling-stroke"
           />

@@ -8,6 +8,8 @@ import { he } from '../i18n/he'
 import type { ReportType } from '../reports/reportUi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { formatDecimal, formatMinuteOfDay, formatTimeWindows } from './format'
 
 export interface GroupDetailPanelProps {
@@ -82,30 +84,42 @@ export function GroupDetailPanel({
         <dt>{he.details.label}</dt>
         <dd>{group.label}</dd>
         <dt>{he.forms.group.headcount}</dt>
-        <dd>{group.headcount}</dd>
+        <dd>
+          <Bdi>{group.headcount}</Bdi>
+        </dd>
         <dt>{he.groupDetail.mapNode}</dt>
         <dd>{node?.name ?? he.details.notSet}</dd>
         <dt>{he.groupDetail.location}</dt>
         <dd>
-          {`${formatDecimal(group.location.position.x, 3)}, ${formatDecimal(group.location.position.y, 3)} ${he.units.meters}`}
+          <Bdi>{`${formatDecimal(group.location.position.x, 3)}, ${formatDecimal(group.location.position.y, 3)}`}</Bdi>{' '}
+          {he.units.meters}
         </dd>
       </dl>
 
       <section className="detail-section group-peak">
         <div className="group-peak-row">
           <span>{he.groupDetail.peakLabel}</span>
-          <strong>{`${peakPeople} / ${group.headcount}`}</strong>
+          <strong>
+            <Bdi>{`${peakPeople} / ${group.headcount}`}</Bdi>
+          </strong>
         </div>
         <div className="group-peak-row">
           <span>{he.groupDetail.remainderLabel}</span>
-          <strong>{remainder}</strong>
+          <strong>
+            <Bdi>{remainder}</Bdi>
+          </strong>
         </div>
         <div className="group-peak-row group-peak-secondary">
           <span>{he.groupDetail.sumLabel}</span>
-          <span>{sumAssigned}</span>
+          <span>
+            <Bdi>{sumAssigned}</Bdi>
+          </span>
         </div>
         {peakPeople > 0 ? (
-          <p className="form-hint">{`${he.details.peak}: ${formatMinuteOfDay(peakAtMinute)}`}</p>
+          <p className="form-hint">
+            {`${he.details.peak}: `}
+            <Bdi>{formatMinuteOfDay(peakAtMinute)}</Bdi>
+          </p>
         ) : null}
       </section>
 
@@ -133,7 +147,10 @@ export function GroupDetailPanel({
                   <span className="assignment-main">
                     <strong>{label ?? he.details.notSet}</strong>
                     <span>
-                      {he.details.assignmentCount.replace('{count}', String(assignment.count))}
+                      <BidiTemplate
+                        template={he.details.assignmentCount}
+                        values={{ count: assignment.count }}
+                      />
                     </span>
                   </span>
                   <span className="assignment-windows">
@@ -230,7 +247,9 @@ export function GroupDetailPanel({
         open={deleteOpen}
         title={he.groupDetail.deleteTitle}
         body={he.groupDetail.deleteBody}
-        detail={he.groupDetail.deleteCount.replace('{count}', String(groupAssignments.length))}
+        detail={formatBidiTemplate(he.groupDetail.deleteCount, {
+          count: groupAssignments.length
+        })}
         confirmLabel={he.details.confirmDelete}
         cancelLabel={he.details.cancel}
         destructive

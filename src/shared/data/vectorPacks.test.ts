@@ -83,10 +83,7 @@ describe('vectorPacks', () => {
     expect(imported.copiedTo).toBe(resolvePackPath(dir, imported.packId))
     expect(await readFile(imported.copiedTo)).toEqual(Buffer.from(sourceBytes))
 
-    const indexRaw = await readFile(
-      join(dir, PACKS_DIR_NAME, PACKS_INDEX_FILE_NAME),
-      'utf8'
-    )
+    const indexRaw = await readFile(join(dir, PACKS_DIR_NAME, PACKS_INDEX_FILE_NAME), 'utf8')
     const index = JSON.parse(indexRaw)
     expect(index.schemaVersion).toBe(1)
     expect(index.packs[imported.packId]).toMatchObject({

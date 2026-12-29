@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MapNode } from '../../domain/types'
-import {
-  isVectorMapNode,
-  partitionLoadedMapNodes,
-  validateMapNodeSource
-} from './vectorNodes'
+import { isVectorMapNode, partitionLoadedMapNodes, validateMapNodeSource } from './vectorNodes'
 
 const SRC = 'maps/123e4567-e89b-12d3-a456-426614174000.png'
 const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'

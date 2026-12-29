@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTheme } from '@mui/material/styles'
 import type { ID, ProjectData } from '../../../shared/domain/types'
 import type { PackListEntry } from '../../../shared/data/vectorPacksTypes'
 import { bboxExtendsOutsidePack } from '../../../shared/map/vector/bboxSelection'
 import { childrenOf } from '../../../shared/map/treePaths'
 import { he } from '../i18n/he'
+import { Bdi } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 import { useImageObjectUrl } from './useImageObjectUrl'
@@ -32,6 +34,8 @@ export function TreePanel({
   const invalidMapNodes = useProjectStore((state) => state.invalidMapNodes)
   const removeInvalidMapNode = useProjectStore((state) => state.removeInvalidMapNode)
   const appMode = useMapStore((state) => state.appMode)
+  const theme = useTheme()
+  const collapsedGlyph = theme.direction === 'rtl' ? '◂' : '▸'
   const [packs, setPacks] = useState<PackListEntry[] | null>(null)
   const vectorPackKey = project.mapNodes
     .map((node) => node.vector?.packId ?? '')
@@ -72,7 +76,7 @@ export function TreePanel({
                   toggleNodeCollapsed(node.id)
                 }}
               >
-                {collapsed ? '▸' : '▾'}
+                {collapsed ? collapsedGlyph : '▾'}
               </button>
             ) : (
               <span className="tree-toggle-spacer" aria-hidden="true" />
@@ -88,8 +92,7 @@ export function TreePanel({
               {node.vector !== undefined &&
               bboxExtendsOutsidePack(
                 node.vector.bounds,
-                packs?.find((pack) => pack.packId === node.vector?.packId)?.header.bounds ??
-                  null
+                packs?.find((pack) => pack.packId === node.vector?.packId)?.header.bounds ?? null
               ) ? (
                 <span
                   className="tree-warning"
@@ -118,7 +121,7 @@ export function TreePanel({
             <div className="tree-node-row">
               <span className="tree-invalid-badge">{he.map.invalidNodes.badge}</span>
               <span className="tree-row-name">
-                {entry.name ?? entry.id ?? he.map.invalidNodes.unknownName}
+                <Bdi>{entry.name ?? entry.id ?? he.map.invalidNodes.unknownName}</Bdi>
               </span>
               {appMode === 'edit' ? (
                 <button

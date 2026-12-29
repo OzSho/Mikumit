@@ -8,6 +8,7 @@ import TextField from '@mui/material/TextField'
 import type { Footprint, ProjectData, ShelterType } from '../../../shared/domain/types'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
+import { Bdi } from '../ui/Bdi'
 import { useProjectStore } from '../stores/projectStore'
 import { isPositiveFinite, parseFiniteNumber } from './validation'
 
@@ -36,6 +37,7 @@ function initialValuesFor(type: ShelterType | null, project: ProjectData): TypeF
       defaultAreaM2: '',
       widthM: '',
       heightM: '',
+      // Default colour for a new shelter type is user data, not a UI theme token.
       color: '#1565C0'
     }
   }
@@ -152,7 +154,7 @@ export function ShelterTypeDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="sm">
       <DialogTitle>{type === null ? he.forms.type.titleAdd : he.forms.type.titleEdit}</DialogTitle>
       <DialogContent>
         <div className="form-grid">
@@ -220,7 +222,9 @@ export function ShelterTypeDialog({
               onChange={(event) => update({ color: event.target.value })}
               aria-label={he.forms.type.color}
             />
-            <code>{values.color}</code>
+            <code>
+              <Bdi>{values.color}</Bdi>
+            </code>
           </label>
           {colorError !== undefined ? (
             <p className="modal-error form-full-row">{colorError}</p>

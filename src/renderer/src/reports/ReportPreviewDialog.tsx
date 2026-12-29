@@ -76,12 +76,13 @@ export function ReportPreviewDialog({
     <Dialog
       open={open}
       onClose={handleClose}
+      dir="rtl"
       fullWidth
       maxWidth="md"
       aria-label={he.reports.previewTitle}
     >
       <DialogTitle>{he.reports.previewTitle}</DialogTitle>
-      <DialogContent>
+      <DialogContent tabIndex={0}>
         <div className="report-preview-frame">
           <iframe
             className="report-preview-iframe"

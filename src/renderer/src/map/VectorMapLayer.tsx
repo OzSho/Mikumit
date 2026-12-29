@@ -83,7 +83,16 @@ export function VectorMapLayer({
       onLocalClick,
       onLocalDoubleClick
     }
-  }, [bounds, header, viewport, paneSize, toolKind, onViewportChange, onLocalClick, onLocalDoubleClick])
+  }, [
+    bounds,
+    header,
+    viewport,
+    paneSize,
+    toolKind,
+    onViewportChange,
+    onLocalClick,
+    onLocalDoubleClick
+  ])
 
   const boundsNorth = bounds.north
   const boundsSouth = bounds.south
@@ -130,6 +139,10 @@ export function VectorMapLayer({
         latest.paneSize.width,
         latest.paneSize.height
       )
+      const reduceMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
       let map: MapLibreMap
       try {
         map = new maplibre.Map({
@@ -148,6 +161,7 @@ export function VectorMapLayer({
           doubleClickZoom: false,
           maxPitch: 0,
           renderWorldCopies: false,
+          reduceMotion,
           hash: false
         })
       } catch (error) {
@@ -164,9 +178,7 @@ export function VectorMapLayer({
         const latestNow = latestRef.current
         if (latestNow.toolKind === 'pan') return
         if (latestNow.onLocalClick === undefined) return
-        latestNow.onLocalClick(
-          lonLatToMeters(event.lngLat.lng, event.lngLat.lat, latestNow.bounds)
-        )
+        latestNow.onLocalClick(lonLatToMeters(event.lngLat.lng, event.lngLat.lat, latestNow.bounds))
       })
       map.on('dblclick', () => {
         const latestNow = latestRef.current

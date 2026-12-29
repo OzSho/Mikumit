@@ -80,7 +80,6 @@ describe('ChildMarkers drag-to-reposition (F6)', () => {
   })
 })
 
-
 describe('ChildMarkers vector children', () => {
   const parentBounds = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
   const vectorChild: MapNode = {

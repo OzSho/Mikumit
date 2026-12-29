@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { MapNode } from '../../../shared/domain/types'
 import { he } from '../i18n/he'
+import { formatBidiTemplate } from '../ui/bidi'
 import { MapCanvas } from './MapCanvas'
 
 const SRC = 'maps/123e4567-e89b-12d3-a456-426614174000.png'
@@ -35,7 +36,7 @@ describe('MapCanvas missing image placeholder', () => {
     const html = renderCanvas(true)
 
     expect(html).toContain('map-missing-image-placeholder')
-    expect(html).toContain(he.map.missingImage.replace('{src}', SRC))
+    expect(html).toContain(formatBidiTemplate(he.map.missingImage, { src: SRC }))
     expect(html).toContain('fill="#e2e8f0"')
   })
 
@@ -43,10 +44,9 @@ describe('MapCanvas missing image placeholder', () => {
     const html = renderCanvas(false)
 
     expect(html).not.toContain('map-missing-image-placeholder')
-    expect(html).not.toContain(he.map.missingImage.replace('{src}', SRC))
+    expect(html).not.toContain(formatBidiTemplate(he.map.missingImage, { src: SRC }))
   })
 })
-
 
 describe('MapCanvas vector mode', () => {
   const vectorNode: MapNode = {

@@ -1,6 +1,7 @@
 import type { ID, MapNode } from '../../../shared/domain/types'
 import { buildBreadcrumb } from '../../../shared/map/treePaths'
 import { he } from '../i18n/he'
+import { Bdi } from '../ui/Bdi'
 
 export interface MapBreadcrumbProps {
   nodes: readonly MapNode[]
@@ -19,7 +20,11 @@ export function MapBreadcrumb({
     <nav className="map-breadcrumb" aria-label={he.map.breadcrumb.label}>
       {path.map((node, index) => {
         const isCurrent = index === path.length - 1
-        const label = `${he.map.kind[node.kind]}: ${node.name}`
+        const label = (
+          <>
+            {he.map.kind[node.kind]}: <Bdi>{node.name}</Bdi>
+          </>
+        )
         return (
           <span key={node.id} className="map-breadcrumb-item">
             {index > 0 ? <span className="map-breadcrumb-sep">/</span> : null}

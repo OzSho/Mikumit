@@ -5,6 +5,8 @@ import type { ID, Shelter, ShelterType } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
 import type { StackCluster } from '../../../shared/map/stacking'
 import { he } from '../i18n/he'
+import { useAppPalette } from '../theme/useAppPalette'
+import { BidiTemplate } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { MAP_FONT_PX } from './mapText'
 
@@ -38,6 +40,7 @@ export function StackedMarker({
   viewport,
   calibrated
 }: StackedMarkerProps): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   const [badgeEl, setBadgeEl] = useState<SVGGElement | null>(null)
   const activeStackPopover = useMapStore((state) => state.activeStackPopover)
   const highlightedShelterId = useMapStore((state) => state.highlightedShelterId)
@@ -57,24 +60,37 @@ export function StackedMarker({
     .map((id) => sheltersById[id])
     .filter((shelter): shelter is Shelter => shelter !== undefined)
 
+  const openStackPopover = (): void => {
+    setStackPopover({ centroid: cluster.centroid, shelterIds: cluster.shelterIds })
+  }
+
   return (
     <>
       <g
         ref={setBadgeEl}
+        role="button"
+        tabIndex={0}
+        aria-label={he.map.entities.stackBadgeLabel.replace('{count}', String(count))}
         style={{ cursor: 'pointer' }}
         onPointerDown={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation()
-          setStackPopover({ centroid: cluster.centroid, shelterIds: cluster.shelterIds })
+          openStackPopover()
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault()
+          event.stopPropagation()
+          openStackPopover()
         }}
       >
         <circle
           cx={cluster.centroid.x}
           cy={cluster.centroid.y}
           r={radius}
-          fill="#1e293b"
-          stroke="#ffffff"
+          fill={mapColors.stackBadgeBg}
+          stroke={mapColors.entityHalo}
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
         />
@@ -85,8 +101,9 @@ export function StackedMarker({
           dominantBaseline="central"
           fontSize={fontSize}
           fontWeight={700}
-          fill="#ffffff"
+          fill={mapColors.stackBadgeText}
           pointerEvents="none"
+          aria-hidden="true"
         >
           {count}
         </text>
@@ -95,20 +112,22 @@ export function StackedMarker({
         open={open}
         anchorEl={badgeEl}
         onClose={() => setStackPopover(null)}
+        dir="rtl"
+        slotProps={{
+          paper: {
+            onClick: (event: React.MouseEvent<HTMLElement>) => event.stopPropagation()
+          }
+        }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         transformOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
-        <div className="stack-popover" onClick={(event) => event.stopPropagation()}>
+        <div className="stack-popover">
           <div className="stack-popover-title">{he.map.entities.stackPopoverTitle}</div>
           {entries.map((shelter) => {
             const type = typesById[shelter.typeId]
             if (type === undefined) return null
             const { areaM2, capacityPeople } = resolveShelterCapacity(shelter, type)
             const name = shelter.label ?? type.name
-            const text = he.map.entities.stackEntry
-              .replace('{name}', name)
-              .replace('{capacity}', String(capacityPeople))
-              .replace('{area}', formatArea(areaM2))
             const active = shelter.id === highlightedShelterId
             return (
               <button
@@ -121,7 +140,10 @@ export function StackedMarker({
                   setStackPopover(null)
                 }}
               >
-                {text}
+                <BidiTemplate
+                  template={he.map.entities.stackEntry}
+                  values={{ name, capacity: capacityPeople, area: formatArea(areaM2) }}
+                />
               </button>
             )
           })}

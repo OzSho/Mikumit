@@ -1,3 +1,4 @@
+import { useTheme } from '@mui/material/styles'
 import { resolveShelterCapacity } from '../../../shared/domain/capacity'
 import type { ID, MapNode, Point2D, Shelter, ShelterType } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
@@ -5,6 +6,8 @@ import { positionForAggregation } from '../../../shared/map/aggregation'
 import { effectiveFootprint, rotatePoint } from '../../../shared/map/footprint'
 import { bboxOf } from '../../../shared/map/stacking'
 import { he } from '../i18n/he'
+import { useAppPalette } from '../theme/useAppPalette'
+import { formatBidiTemplate } from '../ui/bidi'
 import { MAP_FONT_PX } from './mapText'
 import { useEntityDrag } from './useEntityDrag'
 
@@ -23,13 +26,9 @@ export interface ShelterLayerProps {
   calibrated: boolean
 }
 
-const HIGHLIGHT_STROKE = '#f59e0b'
-const SELECTED_STROKE = '#2563eb'
-const FALLBACK_STROKE = '#1f2937'
-
-function darkenHex(color: string): string {
+function darkenHex(color: string, fallback: string): string {
   const match = /^#([0-9a-f]{6})$/i.exec(color)
-  if (match === null) return FALLBACK_STROKE
+  if (match === null) return fallback
   const value = parseInt(match[1], 16)
   const factor = 0.65
   const r = Math.round(((value >> 16) & 0xff) * factor)
@@ -44,10 +43,11 @@ function formatArea(areaM2: number): string {
 
 function tooltipText(shelter: Shelter, type: ShelterType): string {
   const { areaM2, capacityPeople } = resolveShelterCapacity(shelter, type)
-  return he.map.entities.shelterTooltip
-    .replace('{name}', shelter.label ?? type.name)
-    .replace('{capacity}', String(capacityPeople))
-    .replace('{area}', formatArea(areaM2))
+  return formatBidiTemplate(he.map.entities.shelterTooltip, {
+    name: shelter.label ?? type.name,
+    capacity: capacityPeople,
+    area: formatArea(areaM2)
+  })
 }
 
 export function ShelterLayer({
@@ -64,6 +64,8 @@ export function ShelterLayer({
   onMoveShelter,
   calibrated
 }: ShelterLayerProps): React.JSX.Element | null {
+  const theme = useTheme()
+  const mapColors = useAppPalette().map
   const selectedShelter =
     selectedShelterId === null
       ? null
@@ -90,7 +92,7 @@ export function ShelterLayer({
   if (!calibrated || activeNodeId === null) return null
 
   const scale = Number.isFinite(viewport.scale) && viewport.scale > 0 ? viewport.scale : 1
-  const handleSelect = (event: React.MouseEvent<Element>, shelterId: ID): void => {
+  const handleSelect = (event: React.SyntheticEvent<Element>, shelterId: ID): void => {
     event.stopPropagation()
     onSelectShelter(shelterId)
   }
@@ -114,10 +116,10 @@ export function ShelterLayer({
           isSelected && drag.dragPosition !== null ? drag.dragPosition : origin
         const highlighted = shelter.id === highlightedShelterId
         const stroke = isSelected
-          ? SELECTED_STROKE
+          ? mapColors.selection
           : highlighted
-            ? HIGHLIGHT_STROKE
-            : darkenHex(type.color)
+            ? mapColors.highlight
+            : darkenHex(type.color, mapColors.shelterFallbackStroke)
         const strokeWidth = isSelected || highlighted ? 3.5 : 1.5
         const title = <title>{tooltipText(shelter, type)}</title>
         const full = fullShelterIds.has(shelter.id)
@@ -133,8 +135,8 @@ export function ShelterLayer({
               cx={badgeX}
               cy={badgeY}
               r={MAP_FONT_PX.shelterBadgeRadius / scale}
-              fill="#dc2626"
-              stroke="#ffffff"
+              fill={theme.palette.error.main}
+              stroke={mapColors.entityHalo}
               strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
             />
@@ -145,7 +147,7 @@ export function ShelterLayer({
               dominantBaseline="central"
               fontSize={MAP_FONT_PX.shelterBadge / scale}
               fontWeight={700}
-              fill="#ffffff"
+              fill={theme.palette.error.contrastText}
             >
               !
             </text>
@@ -170,6 +172,23 @@ export function ShelterLayer({
           return (
             <g key={shelter.id}>
               <rect
+                className="shelter-halo"
+                data-entity-halo="true"
+                x={displayPosition.x - width / 2}
+                y={displayPosition.y - height / 2}
+                width={width}
+                height={height}
+                transform={transform}
+                fill="none"
+                stroke={mapColors.entityHalo}
+                strokeWidth={strokeWidth + 3}
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
+              />
+              <rect
+                role="button"
+                tabIndex={0}
+                aria-label={tooltipText(shelter, type)}
                 x={displayPosition.x - width / 2}
                 y={displayPosition.y - height / 2}
                 width={width}
@@ -181,6 +200,11 @@ export function ShelterLayer({
                 strokeWidth={strokeWidth}
                 vectorEffect="non-scaling-stroke"
                 onClick={(event) => handleSelect(event, shelter.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  handleSelect(event, shelter.id)
+                }}
                 {...dragProps}
               >
                 {title}
@@ -200,6 +224,19 @@ export function ShelterLayer({
         return (
           <g key={shelter.id}>
             <polygon
+              className="shelter-halo"
+              data-entity-halo="true"
+              points={points}
+              fill="none"
+              stroke={mapColors.entityHalo}
+              strokeWidth={strokeWidth + 3}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+            <polygon
+              role="button"
+              tabIndex={0}
+              aria-label={tooltipText(shelter, type)}
               points={points}
               fill={type.color}
               fillOpacity={0.85}
@@ -207,6 +244,11 @@ export function ShelterLayer({
               strokeWidth={strokeWidth}
               vectorEffect="non-scaling-stroke"
               onClick={(event) => handleSelect(event, shelter.id)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return
+                event.preventDefault()
+                handleSelect(event, shelter.id)
+              }}
               {...dragProps}
             >
               {title}

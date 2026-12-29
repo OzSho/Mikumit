@@ -12,6 +12,8 @@ import { ShelterTypeDialog } from '../forms/ShelterTypeDialog'
 import { isCalibratedMapNode } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
+import { Bdi } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 
@@ -44,7 +46,7 @@ export function TypeManagerPanel({
     const count = countSheltersUsingType(project, type.id)
     if (count > 0) {
       setDeleteTarget(null)
-      setBlockedMessage(he.typeManager.inUse.replace('{count}', String(count)))
+      setBlockedMessage(formatBidiTemplate(he.typeManager.inUse, { count }))
       return
     }
     setBlockedMessage(null)
@@ -77,7 +79,7 @@ export function TypeManagerPanel({
 
   return (
     <>
-      <Dialog open={open} onClose={closeAll} fullWidth maxWidth="sm">
+      <Dialog open={open} onClose={closeAll} dir="rtl" fullWidth maxWidth="sm">
         <DialogTitle>{he.typeManager.title}</DialogTitle>
         <DialogContent>
           {blockedMessage !== null ? (
@@ -99,9 +101,14 @@ export function TypeManagerPanel({
                 <div className="type-manager-info">
                   <strong>{type.name}</strong>
                   <span>
-                    {`${formatDecimal(type.m2PerPerson, 3)} ${he.typeManager.m2PerPerson} · ${he.typeManager.defaultArea}: ${
-                      type.defaultAreaM2 !== undefined ? formatDecimal(type.defaultAreaM2, 3) : '—'
-                    } ${he.units.squareMeters}`}
+                    <Bdi>{formatDecimal(type.m2PerPerson, 3)}</Bdi> {he.typeManager.m2PerPerson} ·{' '}
+                    {he.typeManager.defaultArea}:{' '}
+                    <Bdi>
+                      {type.defaultAreaM2 !== undefined
+                        ? formatDecimal(type.defaultAreaM2, 3)
+                        : '—'}
+                    </Bdi>{' '}
+                    {he.units.squareMeters}
                   </span>
                 </div>
                 <button type="button" className="map-button" onClick={() => setEditing({ type })}>

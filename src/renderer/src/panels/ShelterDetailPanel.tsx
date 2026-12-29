@@ -9,6 +9,8 @@ import { he } from '../i18n/he'
 import type { ReportType } from '../reports/reportUi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { formatDecimal, formatPercent, formatTimeWindows } from './format'
 
 export interface ShelterDetailPanelProps {
@@ -70,38 +72,59 @@ export function ShelterDetailPanel({
         <dt>{he.details.type}</dt>
         <dd>{type?.name ?? he.details.unknownType}</dd>
         <dt>{he.details.area}</dt>
-        <dd>{`${formatDecimal(capacity.areaM2, 3)} ${he.units.squareMeters}`}</dd>
+        <dd>
+          <Bdi>{formatDecimal(capacity.areaM2, 3)}</Bdi> {he.units.squareMeters}
+        </dd>
         <dt>{he.details.capacity}</dt>
-        <dd>{`${capacity.capacityPeople} ${he.units.people}`}</dd>
+        <dd>
+          <Bdi>{capacity.capacityPeople}</Bdi> {he.units.people}
+        </dd>
         <dt>{he.details.capacitySource}</dt>
         <dd>{capacitySourceLabel}</dd>
         <dt>{he.details.alertSeconds}</dt>
-        <dd>{`${formatDecimal(shelter.alertSeconds, 3)} ${he.units.seconds}`}</dd>
+        <dd>
+          <Bdi>{formatDecimal(shelter.alertSeconds, 3)}</Bdi> {he.units.seconds}
+        </dd>
         <dt>{he.details.radius}</dt>
-        <dd>{`${formatDecimal(shelter.radiusMeters, 3)} ${he.units.meters}`}</dd>
+        <dd>
+          <Bdi>{formatDecimal(shelter.radiusMeters, 3)}</Bdi> {he.units.meters}
+        </dd>
         <dt>{he.details.constructionDate}</dt>
-        <dd>{shelter.constructionDate ?? he.details.notSet}</dd>
+        <dd>
+          <Bdi>{shelter.constructionDate ?? he.details.notSet}</Bdi>
+        </dd>
         <dt>{he.details.lastInspectionDate}</dt>
-        <dd>{shelter.lastInspectionDate ?? he.details.notSet}</dd>
+        <dd>
+          <Bdi>{shelter.lastInspectionDate ?? he.details.notSet}</Bdi>
+        </dd>
         <dt>{he.details.position}</dt>
-        <dd>{`${formatDecimal(shelter.position.x, 3)}, ${formatDecimal(shelter.position.y, 3)}`}</dd>
+        <dd>
+          <Bdi>{`${formatDecimal(shelter.position.x, 3)}, ${formatDecimal(shelter.position.y, 3)}`}</Bdi>
+        </dd>
       </dl>
 
       <section className="detail-section">
-        <h3 className="detail-section-title">{he.details.utilization}</h3>
+        <h3 className="detail-section-title" id="shelter-utilization-title">
+          {he.details.utilization}
+        </h3>
         {utilization !== null ? (
           <>
             <div className="utilization-row">
               <span>
-                {`${he.details.peak}: ${utilization.assignedPeakPeople} / ${utilization.capacityPeople}`}
+                {`${he.details.peak}: `}
+                <Bdi>{`${utilization.assignedPeakPeople} / ${utilization.capacityPeople}`}</Bdi>
               </span>
-              <span>{formatPercent(utilization.utilizationPercent)}</span>
+              <span>
+                <Bdi>{formatPercent(utilization.utilizationPercent)}</Bdi>
+              </span>
             </div>
             <div
               className="utilization-bar"
               role="progressbar"
+              aria-labelledby="shelter-utilization-title"
               aria-valuemin={0}
               aria-valuemax={100}
+              aria-valuenow={Math.min(100, Math.max(0, utilization.utilizationPercent))}
             >
               <div
                 className={`utilization-fill${utilization.isOverCapacity ? ' utilization-fill-over' : ''}`}
@@ -139,7 +162,10 @@ export function ShelterDetailPanel({
                   <span className="assignment-main">
                     <strong>{group?.label ?? he.details.unknownGroup}</strong>
                     <span>
-                      {he.details.assignmentCount.replace('{count}', String(assignment.count))}
+                      <BidiTemplate
+                        template={he.details.assignmentCount}
+                        values={{ count: assignment.count }}
+                      />
                     </span>
                   </span>
                   <span className="assignment-windows">
@@ -210,7 +236,7 @@ export function ShelterDetailPanel({
         open={deleteOpen}
         title={he.details.deleteShelterTitle}
         body={he.details.deleteShelterBody}
-        detail={he.details.deleteShelterCount.replace('{count}', String(incoming.length))}
+        detail={formatBidiTemplate(he.details.deleteShelterCount, { count: incoming.length })}
         confirmLabel={he.details.confirmDelete}
         cancelLabel={he.details.cancel}
         destructive

@@ -18,6 +18,7 @@ import {
 import { planMerge } from '../../../shared/import/mergeProject'
 import type { ProjectData } from '../../../shared/domain/types'
 import { he } from '../i18n/he'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
 import { useProjectStore } from '../stores/projectStore'
 import {
   countProjectEntities,
@@ -167,7 +168,14 @@ export function ImportPreviewDialog({
   }
 
   return (
-    <Dialog open onClose={handleClose} fullWidth maxWidth="md" aria-label={he.import.previewTitle}>
+    <Dialog
+      open
+      onClose={handleClose}
+      dir="rtl"
+      fullWidth
+      maxWidth="md"
+      aria-label={he.import.previewTitle}
+    >
       <DialogTitle>{he.import.previewTitle}</DialogTitle>
       <DialogContent dividers>
         <div className="import-preview-section">
@@ -180,22 +188,35 @@ export function ImportPreviewDialog({
 
         <div className="import-preview-section">
           <Typography variant="subtitle2">{he.import.incomingProject}</Typography>
-          <div>{he.import.metaName.replace('{name}', source.data.meta.name)}</div>
           <div>
-            {he.import.schemaVersion.replace('{version}', String(source.data.schemaVersion))}
+            <BidiTemplate template={he.import.metaName} values={{ name: source.data.meta.name }} />
           </div>
-          <div>{formatPreviewCounts(source.data)}</div>
+          <div>
+            <BidiTemplate
+              template={he.import.schemaVersion}
+              values={{ version: source.data.schemaVersion }}
+            />
+          </div>
+          <div>
+            <Bdi>{formatPreviewCounts(source.data)}</Bdi>
+          </div>
         </div>
 
         {source.kind === 'folder' ? (
           <div className="import-preview-section">
-            {he.import.mapsIncluded.replace('{count}', String(source.mapsFiles?.length ?? 0))}
+            <BidiTemplate
+              template={he.import.mapsIncluded}
+              values={{ count: source.mapsFiles?.length ?? 0 }}
+            />
           </div>
         ) : null}
 
         {source.kind === 'file' && missingIncomingImages.length > 0 ? (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            {he.import.missingImagesBanner.replace('{count}', String(missingIncomingImages.length))}
+            <BidiTemplate
+              template={he.import.missingImagesBanner}
+              values={{ count: missingIncomingImages.length }}
+            />
           </Alert>
         ) : null}
 
@@ -232,10 +253,10 @@ export function ImportPreviewDialog({
         {mode === 'merge' && conflictGroups.length > 0 ? (
           <div className="import-conflicts">
             <Typography variant="subtitle2">
-              {he.import.conflictsHeader.replace(
-                '{count}',
-                String(mergePlan?.conflicts.length ?? 0)
-              )}
+              <BidiTemplate
+                template={he.import.conflictsHeader}
+                values={{ count: mergePlan?.conflicts.length ?? 0 }}
+              />
             </Typography>
             <Typography variant="body2">{he.import.conflictsNote}</Typography>
             {conflictGroups.map((group) => (
@@ -248,13 +269,19 @@ export function ImportPreviewDialog({
                       {item.localLabel !== undefined ? (
                         <span>
                           {' · '}
-                          {he.import.conflictLocal.replace('{label}', item.localLabel)}
+                          <BidiTemplate
+                            template={he.import.conflictLocal}
+                            values={{ label: item.localLabel }}
+                          />
                         </span>
                       ) : null}
                       {item.incomingLabel !== undefined ? (
                         <span>
                           {' · '}
-                          {he.import.conflictIncoming.replace('{label}', item.incomingLabel)}
+                          <BidiTemplate
+                            template={he.import.conflictIncoming}
+                            values={{ label: item.incomingLabel }}
+                          />
                         </span>
                       ) : null}
                     </li>
@@ -272,12 +299,12 @@ export function ImportPreviewDialog({
         ) : null}
         {localMaps.status === 'error' ? (
           <Alert severity="error" sx={{ mt: 1 }}>
-            {he.import.localMapsError.replace('{message}', localMaps.message)}
+            <Bdi>{he.import.localMapsError.replace('{message}', localMaps.message)}</Bdi>
           </Alert>
         ) : null}
         {applyError !== null ? (
           <Alert severity="error" role="alert" sx={{ mt: 1 }}>
-            {applyError}
+            <Bdi>{applyError}</Bdi>
           </Alert>
         ) : null}
       </DialogContent>

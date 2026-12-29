@@ -155,7 +155,7 @@ export function GroupFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="sm">
       <DialogTitle>
         {group !== undefined ? he.forms.group.title : he.forms.group.titleAdd}
       </DialogTitle>

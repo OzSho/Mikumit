@@ -1,9 +1,14 @@
 import { pxToMeters } from '../../../shared/domain/geometry'
 import type { ID, Point2D, MapNode } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
-import { lonLatToMeters, isValidBounds, type VectorBounds } from '../../../shared/map/vector/geoFrame'
+import {
+  lonLatToMeters,
+  isValidBounds,
+  type VectorBounds
+} from '../../../shared/map/vector/geoFrame'
 import { isVectorMapNode } from '../../../shared/map/vector/vectorNodes'
 import { he } from '../i18n/he'
+import { useAppPalette } from '../theme/useAppPalette'
 import { MAP_FONT_PX } from './mapText'
 import { useEntityDrag } from './useEntityDrag'
 import { useImageObjectUrl } from './useImageObjectUrl'
@@ -29,6 +34,7 @@ function ChildMarker({
   dragEnabled: boolean
   onMoveChildAnchor?: (childId: ID, anchor: Point2D) => void
 }): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   const imageState = useImageObjectUrl(child.image?.src)
   const anchor = child.anchorOnParent
   const canDrag = dragEnabled && anchor !== undefined && onMoveChildAnchor !== undefined
@@ -72,18 +78,19 @@ function ChildMarker({
           y={displayAnchor.y}
           width={width}
           height={height}
-          fill="rgba(37, 99, 235, 0.12)"
-          stroke="#2563eb"
+          fill={mapColors.childVectorFill}
+          stroke={mapColors.childVectorStroke}
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
         />
         <text
           x={displayAnchor.x + width / 2}
           y={displayAnchor.y + height / 2}
+          dir="rtl"
           textAnchor="middle"
           dominantBaseline="middle"
           fontSize={MAP_FONT_PX.childUncalibrated / viewport.scale}
-          fill="#1d4ed8"
+          fill={mapColors.childVectorText}
           pointerEvents="none"
         >
           {child.name}
@@ -105,18 +112,19 @@ function ChildMarker({
           y={displayAnchor.y}
           width={size}
           height={size}
-          fill="rgba(245, 158, 11, 0.15)"
-          stroke="#d97706"
+          fill={mapColors.childUncalibratedFill}
+          stroke={mapColors.childUncalibratedStroke}
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
         />
         <text
           x={displayAnchor.x + size / 2}
           y={displayAnchor.y + size / 2}
+          dir="rtl"
           textAnchor="middle"
           dominantBaseline="middle"
           fontSize={MAP_FONT_PX.childUncalibrated / viewport.scale}
-          fill="#92400e"
+          fill={mapColors.childUncalibratedText}
         >
           {he.map.childUncalibrated}
         </text>
@@ -124,9 +132,10 @@ function ChildMarker({
     )
   }
 
-  const size = child.image !== undefined
-    ? pxToMeters({ x: child.image.widthPx, y: child.image.heightPx }, pixelsPerMeter)
-    : { x: 0, y: 0 }
+  const size =
+    child.image !== undefined
+      ? pxToMeters({ x: child.image.widthPx, y: child.image.heightPx }, pixelsPerMeter)
+      : { x: 0, y: 0 }
 
   return (
     <g {...interactionProps}>
@@ -136,7 +145,7 @@ function ChildMarker({
         y={displayAnchor.y}
         width={size.x}
         height={size.y}
-        fill="rgba(255, 255, 255, 0.65)"
+        fill={mapColors.childImageScrim}
       />
       {imageState.url !== null ? (
         <image
@@ -155,7 +164,7 @@ function ChildMarker({
         width={size.x}
         height={size.y}
         fill="none"
-        stroke="#2563eb"
+        stroke={mapColors.childVectorStroke}
         strokeWidth={1.5}
         vectorEffect="non-scaling-stroke"
       />

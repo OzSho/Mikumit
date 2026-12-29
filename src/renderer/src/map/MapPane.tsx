@@ -39,6 +39,8 @@ import { buildBreadcrumb, childrenOf } from '../../../shared/map/treePaths'
 import { visibleGroupsForNode, visibleZonesForNode } from '../../../shared/map/visibility'
 import { zoneMetricsForNode } from '../../../shared/map/zoneAnalysis'
 import { he } from '../i18n/he'
+import { useModalFocus } from '../ui/useModalFocus'
+import { BidiTemplate } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 import { CalibrationDialog } from './CalibrationDialog'
@@ -173,6 +175,13 @@ export function MapPane({
     anchorOnParent: Point2D
   } | null>(null)
   const [cropName, setCropName] = useState('')
+  const cropNameInputRef = useRef<HTMLInputElement | null>(null)
+  const cropDialogOpen = cropDraft !== null
+  const cropDialogRef = useModalFocus<HTMLDivElement>(cropDialogOpen)
+
+  useEffect(() => {
+    if (cropDialogOpen) cropNameInputRef.current?.focus()
+  }, [cropDialogOpen])
 
   const activeNode =
     project !== null && activeNodeId !== null
@@ -919,7 +928,10 @@ export function MapPane({
             />
           ) : activePack === null ? (
             <div className="vector-map-placeholder">
-              {he.map.vectorMap.missingPack.replace('{id}', activeVector.packId)}
+              <BidiTemplate
+                template={he.map.vectorMap.missingPack}
+                values={{ id: activeVector.packId }}
+              />
             </div>
           ) : null
         ) : null}
@@ -1013,6 +1025,7 @@ export function MapPane({
               <div
                 className="vector-preview-selection"
                 style={{
+                  // Physical pointer coordinates relative to the map pane.
                   left: Math.min(cropDrag.startX, cropDrag.currentX),
                   top: Math.min(cropDrag.startY, cropDrag.currentY),
                   width: Math.abs(cropDrag.currentX - cropDrag.startX),
@@ -1035,10 +1048,12 @@ export function MapPane({
       {cropDraft !== null ? (
         <div className="modal-backdrop" role="presentation">
           <div
+            ref={cropDialogRef}
             className="modal-card"
             role="dialog"
             aria-modal="true"
             aria-labelledby="vector-crop-dialog-title"
+            tabIndex={-1}
           >
             <h2 id="vector-crop-dialog-title">{he.map.vectorMap.cropTitle}</h2>
             <div className="modal-field">
@@ -1048,7 +1063,7 @@ export function MapPane({
                 type="text"
                 value={cropName}
                 onChange={(event) => setCropName(event.target.value)}
-                autoFocus
+                ref={cropNameInputRef}
               />
             </div>
             <div className="modal-actions">

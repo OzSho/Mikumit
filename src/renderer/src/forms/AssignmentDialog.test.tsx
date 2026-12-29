@@ -82,7 +82,7 @@ describe('AssignmentDialog live preview (F9)', () => {
       />
     )
 
-    expect(html).toContain(he.assignment.liveRemainder.replace('{count}', '7'))
-    expect(html).toContain(he.assignment.liveShelterFree.replace('{count}', '7'))
+    expect(html).toContain(`${he.assignment.liveRemainder.split('{count}')[0]}<bdi>7</bdi>`)
+    expect(html).toContain(`${he.assignment.liveShelterFree.split('{count}')[0]}<bdi>7</bdi>`)
   })
 })

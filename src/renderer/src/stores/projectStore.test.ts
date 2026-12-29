@@ -671,7 +671,6 @@ describe('projectStore compound map navigation history', () => {
   })
 })
 
-
 describe('projectStore invalid map node quarantine', () => {
   it('filters invalid nodes on load, exposes them, and clears notice on dismiss', async () => {
     const project = projectNamed('quarantine')

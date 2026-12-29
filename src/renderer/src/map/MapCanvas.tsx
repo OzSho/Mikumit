@@ -15,6 +15,8 @@ import { formatMeters, measureDistanceMeters } from '../../../shared/map/measure
 import { bboxSizeMeters, isValidBounds } from '../../../shared/map/vector/geoFrame'
 import { he } from '../i18n/he'
 import type { Tool } from '../stores/mapStore'
+import { useAppPalette } from '../theme/useAppPalette'
+import { formatBidiTemplate } from '../ui/bidi'
 import { ChildMarkers } from './ChildMarkers'
 import { MAP_FONT_PX } from './mapText'
 import { PlacementGhost } from './PlacementGhost'
@@ -76,6 +78,8 @@ export function MapCanvas({
   crosshair = false,
   vectorMode = false
 }: MapCanvasProps): React.JSX.Element {
+  const palette = useAppPalette()
+  const mapColors = palette.map
   const svgRef = useRef<SVGSVGElement | null>(null)
   const zoomBehaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null)
   const onViewportChangeRef = useRef(onViewportChange)
@@ -303,7 +307,10 @@ export function MapCanvas({
     <svg
       ref={svgRef}
       className={`map-svg${vectorMode ? ' map-svg-vector' : ''}`}
-      style={{ cursor: vectorMode ? 'default' : cursor, pointerEvents: vectorMode ? 'none' : undefined }}
+      style={{
+        cursor: vectorMode ? 'default' : cursor,
+        pointerEvents: vectorMode ? 'none' : undefined
+      }}
       onPointerDownCapture={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -315,14 +322,14 @@ export function MapCanvas({
         y={0}
         width={Math.max(0, paneSize.width)}
         height={Math.max(0, paneSize.height)}
-        fill={vectorMode ? 'transparent' : '#f8fafc'}
+        fill={vectorMode ? 'transparent' : mapColors.canvas}
         pointerEvents={vectorMode ? 'none' : undefined}
       />
       {boundsScreen !== null ? (
         <g pointerEvents="none">
           <path
             d={`M0 0 H${Math.max(0, paneSize.width)} V${Math.max(0, paneSize.height)} H0 Z M${boundsScreen.x} ${boundsScreen.y} v${boundsScreen.height} h${boundsScreen.width} v${-boundsScreen.height} Z`}
-            fill="rgba(15, 23, 42, 0.35)"
+            fill={mapColors.scrim}
             fillRule="evenodd"
           />
           <rect
@@ -331,7 +338,7 @@ export function MapCanvas({
             width={boundsScreen.width}
             height={boundsScreen.height}
             fill="none"
-            stroke="#2563eb"
+            stroke={mapColors.selection}
             strokeWidth={1.5}
             vectorEffect="non-scaling-stroke"
           />
@@ -348,8 +355,8 @@ export function MapCanvas({
               y={0}
               width={imageSize.x}
               height={imageSize.y}
-              fill="#ffffff"
-              stroke="#cbd5e1"
+              fill={mapColors.imageFrame}
+              stroke={mapColors.imageBorder}
               vectorEffect="non-scaling-stroke"
             />
             {imageMissing && node.image !== undefined ? (
@@ -359,19 +366,22 @@ export function MapCanvas({
                   y={0}
                   width={imageSize.x}
                   height={imageSize.y}
-                  fill="#e2e8f0"
-                  stroke="#94a3b8"
+                  fill={mapColors.placeholderFill}
+                  stroke={mapColors.placeholderStroke}
                   vectorEffect="non-scaling-stroke"
                 />
                 <text
                   x={imageSize.x / 2}
                   y={imageSize.y / 2}
+                  dir="rtl"
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fill="#475569"
+                  fill={mapColors.placeholderText}
                   fontSize={placeholderFontSize}
                 >
-                  {he.map.missingImage.replace('{src}', node.image?.src ?? '')}
+                  {formatBidiTemplate(he.map.missingImage, {
+                    src: node.image?.src ?? ''
+                  })}
                 </text>
               </g>
             ) : imageUrl !== null ? (
@@ -402,7 +412,7 @@ export function MapCanvas({
                 y1={calibrationPoints[0].y}
                 x2={calibrationPoints[1].x}
                 y2={calibrationPoints[1].y}
-                stroke="#2563eb"
+                stroke={mapColors.selection}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
               />
@@ -413,8 +423,8 @@ export function MapCanvas({
                 cx={point.x}
                 cy={point.y}
                 r={6 / viewport.scale}
-                fill="#ffffff"
-                stroke="#2563eb"
+                fill={mapColors.entityHalo}
+                stroke={mapColors.selection}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
               />
@@ -429,7 +439,7 @@ export function MapCanvas({
                 y1={measurePoints[0].y}
                 x2={measurePoints[1].x}
                 y2={measurePoints[1].y}
-                stroke="#0f766e"
+                stroke={mapColors.measure}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
               />
@@ -440,8 +450,8 @@ export function MapCanvas({
                 cx={point.x}
                 cy={point.y}
                 r={6 / viewport.scale}
-                fill="#ffffff"
-                stroke="#0f766e"
+                fill={mapColors.entityHalo}
+                stroke={mapColors.measure}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
               />
@@ -461,11 +471,12 @@ export function MapCanvas({
           <text
             x={measureLabelScreen.x}
             y={measureLabelScreen.y - MAP_FONT_PX.measureLabel}
+            dir="ltr"
             textAnchor="middle"
             fontSize={MAP_FONT_PX.measureLabel}
             fontWeight={600}
             fill="none"
-            stroke="#ffffff"
+            stroke={mapColors.entityHalo}
             strokeWidth={4}
             strokeLinejoin="round"
           >
@@ -474,10 +485,11 @@ export function MapCanvas({
           <text
             x={measureLabelScreen.x}
             y={measureLabelScreen.y - MAP_FONT_PX.measureLabel}
+            dir="ltr"
             textAnchor="middle"
             fontSize={MAP_FONT_PX.measureLabel}
             fontWeight={600}
-            fill={measuredMeters !== null ? '#0f766e' : '#b45309'}
+            fill={measuredMeters !== null ? mapColors.measure : palette.surface.warning.textOnPaper}
           >
             {measureLabel}
           </text>

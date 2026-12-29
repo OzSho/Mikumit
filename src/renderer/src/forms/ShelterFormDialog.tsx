@@ -27,6 +27,8 @@ import { boundsOfPoints, footprintPoints } from '../../../shared/map/footprint'
 import { nearestAlertAncestor } from '../../../shared/map/nearestAlert'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
+import { Bdi, BidiTemplate } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { useProjectStore } from '../stores/projectStore'
 import {
   parseFiniteNumber,
@@ -193,7 +195,9 @@ export function ShelterFormDialog({
       : customDerivedCapacity < 1
         ? he.map.customPolygon.tooSmall
         : !isPositiveInteger(capacityNum) || capacityNum < 1 || capacityNum > customDerivedCapacity
-          ? he.forms.shelter.invalidCustomCapacity.replace('{max}', String(customDerivedCapacity))
+          ? formatBidiTemplate(he.forms.shelter.invalidCustomCapacity, {
+              max: customDerivedCapacity
+            })
           : undefined
   const areaError =
     !isCustomPolygon && values.capacitySource === 'area'
@@ -415,7 +419,7 @@ export function ShelterFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="md">
       <DialogTitle>{he.forms.shelter.title}</DialogTitle>
       <DialogContent>
         <div className="form-grid">
@@ -460,10 +464,12 @@ export function ShelterFormDialog({
                 fullWidth
               />
               <p className="form-hint">
-                {`${he.forms.shelter.derivedArea}: ${formatDecimal(customAreaM2, 3)}`}
+                {`${he.forms.shelter.derivedArea}: `}
+                <Bdi>{formatDecimal(customAreaM2, 3)}</Bdi>
               </p>
               <p className="form-hint">
-                {`${he.forms.shelter.derivedCapacity}: ${customDerivedCapacity}`}
+                {`${he.forms.shelter.derivedCapacity}: `}
+                <Bdi>{customDerivedCapacity}</Bdi>
               </p>
             </div>
           ) : (
@@ -516,7 +522,8 @@ export function ShelterFormDialog({
                       fullWidth
                     />
                     <p className="form-hint">
-                      {`${he.forms.shelter.derivedCapacity}: ${derivedCapacity}`}
+                      {`${he.forms.shelter.derivedCapacity}: `}
+                      <Bdi>{derivedCapacity}</Bdi>
                     </p>
                   </>
                 ) : (
@@ -532,7 +539,8 @@ export function ShelterFormDialog({
                       fullWidth
                     />
                     <p className="form-hint">
-                      {`${he.forms.shelter.derivedArea}: ${formatDecimal(derivedArea, 3)}`}
+                      {`${he.forms.shelter.derivedArea}: `}
+                      <Bdi>{formatDecimal(derivedArea, 3)}</Bdi>
                     </p>
                   </>
                 )}
@@ -562,7 +570,8 @@ export function ShelterFormDialog({
             </RadioGroup>
             {values.alertSource === 'mapDefault' ? (
               <p className="form-hint">
-                {`${he.forms.shelter.alertInherited}: ${formatDecimal(rootAlertSeconds, 3)} ${he.units.seconds}`}
+                {`${he.forms.shelter.alertInherited}: `}
+                <Bdi>{formatDecimal(rootAlertSeconds, 3)}</Bdi> {he.units.seconds}
               </p>
             ) : (
               <TextField
@@ -602,10 +611,12 @@ export function ShelterFormDialog({
               />
             ) : null}
             <p className="form-hint">
-              {he.forms.shelter.radiusEffective.replace(
-                '{radius}',
-                formatDecimal(radiusResult?.effectiveRadiusMeters ?? defaultRadius, 3)
-              )}
+              <BidiTemplate
+                template={he.forms.shelter.radiusEffective}
+                values={{
+                  radius: formatDecimal(radiusResult?.effectiveRadiusMeters ?? defaultRadius, 3)
+                }}
+              />
             </p>
             {radiusResult?.clamped === true ? (
               <Alert severity="warning" className="form-alert">

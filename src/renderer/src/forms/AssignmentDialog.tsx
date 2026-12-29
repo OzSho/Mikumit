@@ -20,6 +20,7 @@ import {
   formatPeakBlockedMessage,
   formatShelterWarning
 } from '../panels/format'
+import { BidiTemplate } from '../ui/Bdi'
 import { useProjectStore } from '../stores/projectStore'
 import { TimeWindowEditor } from './TimeWindowEditor'
 import {
@@ -233,7 +234,7 @@ export function AssignmentDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={onClose} dir="rtl" fullWidth maxWidth="md">
       <DialogTitle>
         {existingAssignment !== undefined ? he.assignment.titleEdit : he.assignment.titleAdd}
       </DialogTitle>
@@ -324,19 +325,21 @@ export function AssignmentDialog({
 
         {selectedGroup !== null && peakCheck !== null ? (
           <p className="form-hint">
-            {he.assignment.liveRemainder.replace(
-              '{count}',
-              String(Math.max(0, selectedGroup.headcount - peakCheck.peakPeople))
-            )}
+            <BidiTemplate
+              template={he.assignment.liveRemainder}
+              values={{ count: Math.max(0, selectedGroup.headcount - peakCheck.peakPeople) }}
+            />
           </p>
         ) : null}
 
         {selectedShelter !== null && shelterPreview !== null ? (
           <p className="form-hint">
-            {he.assignment.liveShelterFree.replace(
-              '{count}',
-              String(shelterPreview.capacityPeople - shelterPreview.assignedPeakPeople)
-            )}
+            <BidiTemplate
+              template={he.assignment.liveShelterFree}
+              values={{
+                count: shelterPreview.capacityPeople - shelterPreview.assignedPeakPeople
+              }}
+            />
           </p>
         ) : null}
 

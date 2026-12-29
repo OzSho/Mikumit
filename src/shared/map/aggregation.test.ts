@@ -211,7 +211,6 @@ describe('positionForAggregation', () => {
   })
 })
 
-
 describe('vector map node aggregation frames', () => {
   const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'
   const BOUNDS = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
@@ -271,21 +270,24 @@ describe('vector map node aggregation frames', () => {
 
   it('works for vector -> image chains', () => {
     const nodesWithImage = [root, vectorUnderImage]
-    expect(
-      positionInFrame({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)
-    ).toEqual({ x: 12, y: 14 })
-    expect(
-      positionForAggregation({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)
-    ).toEqual({ x: 12, y: 14 })
+    expect(positionInFrame({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)).toEqual({
+      x: 12,
+      y: 14
+    })
+    expect(positionForAggregation({ x: 1, y: 2 }, 'v-under-image', 'root', nodesWithImage)).toEqual(
+      { x: 12, y: 14 }
+    )
   })
 
   it('works for image -> vector chains', () => {
     const nodesWithMixed = [vectorRoot, vectorChild, imageChild]
-    expect(
-      positionInFrame({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)
-    ).toEqual({ x: 58, y: 70 })
-    expect(
-      positionForAggregation({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)
-    ).toEqual({ x: 58, y: 70 })
+    expect(positionInFrame({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)).toEqual({
+      x: 58,
+      y: 70
+    })
+    expect(positionForAggregation({ x: 1, y: 2 }, 'i-child', 'v-root', nodesWithMixed)).toEqual({
+      x: 58,
+      y: 70
+    })
   })
 })

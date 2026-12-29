@@ -6,6 +6,7 @@ import type { ID, ShelterType } from '../../../shared/domain/types'
 import { buildShelterUtilizations, filterShelters } from '../../../shared/map/shelterFilters'
 import { visibleGroupsForNode } from '../../../shared/map/visibility'
 import { he } from '../i18n/he'
+import { BidiTemplate } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 
@@ -55,9 +56,6 @@ export function SearchBox(): React.JSX.Element {
         }).length
       : 0
   const groupCount = project !== null ? visibleGroupsForNode(project.groups, ctx).length : 0
-  const countText = he.search.count
-    .replace('{shelters}', String(shelterCount))
-    .replace('{groups}', String(groupCount))
 
   return (
     <section className="sidebar-section search-box" aria-label={he.filters.title}>
@@ -70,7 +68,12 @@ export function SearchBox(): React.JSX.Element {
         value={inputValue}
         onChange={(event) => setInputValue(event.target.value)}
       />
-      <p className="search-count">{countText}</p>
+      <p className="search-count">
+        <BidiTemplate
+          template={he.search.count}
+          values={{ shelters: shelterCount, groups: groupCount }}
+        />
+      </p>
       <FormControlLabel
         className="layer-toggle"
         control={

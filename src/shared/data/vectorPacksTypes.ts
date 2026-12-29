@@ -6,8 +6,7 @@ export const PACKS_INDEX_SCHEMA_VERSION = 1
 export const PACK_FILE_EXTENSION = '.pmtiles'
 export const PMTILES_TILE_TYPE_MVT = 1
 
-const PACK_ID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const PACK_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export interface PackHeaderInfo {
   minZoom: number

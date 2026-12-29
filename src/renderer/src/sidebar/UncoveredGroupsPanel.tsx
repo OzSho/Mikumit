@@ -3,6 +3,7 @@ import {
   filterUncoveredGroupsInZone
 } from '../../../shared/map/uncoveredPredicates'
 import { he } from '../i18n/he'
+import { BidiTemplate } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
 
@@ -38,7 +39,12 @@ export function UncoveredGroupsPanel(): React.JSX.Element | null {
         <div className="uncovered-body">
           {filterZone !== null ? (
             <div className="uncovered-filter">
-              <span>{he.uncovered.filteredBy.replace('{name}', filterZone.name)}</span>
+              <span>
+                <BidiTemplate
+                  template={he.uncovered.filteredBy}
+                  values={{ name: filterZone.name }}
+                />
+              </span>
               <button type="button" className="link-button" onClick={() => setZoneFilter(null)}>
                 {he.uncovered.clearFilter}
               </button>
@@ -62,7 +68,14 @@ export function UncoveredGroupsPanel(): React.JSX.Element | null {
                     ) : null}
                   </span>
                   <span className="uncovered-meta">
-                    {`${he.uncovered.headcount}: ${row.headcount} · ${he.uncovered.covered}: ${row.covered} · ${he.uncovered.uncovered}: ${row.uncovered}`}
+                    <BidiTemplate
+                      template={`${he.uncovered.headcount}: {headcount} · ${he.uncovered.covered}: {covered} · ${he.uncovered.uncovered}: {uncovered}`}
+                      values={{
+                        headcount: row.headcount,
+                        covered: row.covered,
+                        uncovered: row.uncovered
+                      }}
+                    />
                   </span>
                 </button>
               ))}

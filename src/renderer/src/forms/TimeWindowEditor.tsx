@@ -50,6 +50,7 @@ export function TimeWindowEditor({ drafts, onChange }: TimeWindowEditorProps): R
                 error={!timesValid}
                 helperText={!timesValid ? he.assignment.invalidWindow : undefined}
                 size="small"
+                slotProps={{ htmlInput: { dir: 'ltr' } }}
               />
               <TextField
                 label={he.assignment.end}
@@ -58,6 +59,7 @@ export function TimeWindowEditor({ drafts, onChange }: TimeWindowEditorProps): R
                 onChange={(event) => updateDraft(index, { end: event.target.value })}
                 error={!timesValid}
                 size="small"
+                slotProps={{ htmlInput: { dir: 'ltr' } }}
               />
               <button
                 type="button"

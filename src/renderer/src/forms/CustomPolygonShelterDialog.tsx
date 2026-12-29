@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -8,6 +8,8 @@ import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
 import { he } from '../i18n/he'
 import { formatDecimal } from '../panels/format'
+import { Bdi } from '../ui/Bdi'
+import { formatBidiTemplate } from '../ui/bidi'
 import { isPositiveInteger, parseFiniteNumber } from './validation'
 
 export interface CustomPolygonShelterDialogProps {
@@ -26,22 +28,30 @@ export function CustomPolygonShelterDialog({
   onCancel
 }: CustomPolygonShelterDialogProps): React.JSX.Element {
   const [capacity, setCapacity] = useState(() => String(derivedCapacity))
+  const capacityInputRef = useRef<HTMLInputElement | null>(null)
+  useEffect(() => {
+    if (open) capacityInputRef.current?.focus()
+  }, [open])
   const capacityNum = parseFiniteNumber(capacity)
   const valid = isPositiveInteger(capacityNum) && capacityNum >= 1 && capacityNum <= derivedCapacity
   const capacityError = valid
     ? undefined
-    : he.map.customPolygon.invalidCapacity.replace('{max}', String(derivedCapacity))
+    : formatBidiTemplate(he.map.customPolygon.invalidCapacity, { max: derivedCapacity })
 
   return (
-    <Dialog open={open} onClose={onCancel} fullWidth maxWidth="xs">
+    <Dialog open={open} onClose={onCancel} dir="rtl" fullWidth maxWidth="xs">
       <DialogTitle>{he.map.customPolygon.title}</DialogTitle>
       <DialogContent>
         <p className="form-hint">
-          {`${he.map.customPolygon.area}: ${formatDecimal(areaM2, 2)} ${he.units.squareMeters}`}
+          {`${he.map.customPolygon.area}: `}
+          <Bdi>{formatDecimal(areaM2, 2)}</Bdi> {he.units.squareMeters}
         </p>
-        <p className="form-hint">{`${he.map.customPolygon.derivedCapacity}: ${derivedCapacity}`}</p>
+        <p className="form-hint">
+          {`${he.map.customPolygon.derivedCapacity}: `}
+          <Bdi>{derivedCapacity}</Bdi>
+        </p>
         <TextField
-          autoFocus
+          inputRef={capacityInputRef}
           type="number"
           label={he.map.customPolygon.capacity}
           value={capacity}

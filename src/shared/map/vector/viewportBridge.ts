@@ -23,12 +23,7 @@ export interface MapLibreView {
 const ERROR_INVALID_INPUT = 'vectorViewport.invalidInput'
 
 function validatePane(paneW: number, paneH: number): void {
-  if (
-    !Number.isFinite(paneW) ||
-    !Number.isFinite(paneH) ||
-    paneW <= 0 ||
-    paneH <= 0
-  ) {
+  if (!Number.isFinite(paneW) || !Number.isFinite(paneH) || paneW <= 0 || paneH <= 0) {
     throw new RangeError(ERROR_INVALID_INPUT)
   }
 }
@@ -63,12 +58,7 @@ export function viewportToMapLibre(
 ): MapLibreView {
   assertValidBounds(bounds)
   validatePane(paneW, paneH)
-  if (
-    !Number.isFinite(tx) ||
-    !Number.isFinite(ty) ||
-    !Number.isFinite(scale) ||
-    scale <= 0
-  ) {
+  if (!Number.isFinite(tx) || !Number.isFinite(ty) || !Number.isFinite(scale) || scale <= 0) {
     throw new RangeError(ERROR_INVALID_INPUT)
   }
 

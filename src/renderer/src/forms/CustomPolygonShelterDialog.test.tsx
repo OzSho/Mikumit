@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { he } from '../i18n/he'
+import { formatBidiTemplate } from '../ui/bidi'
 
 vi.mock('@mui/material/Dialog', () => ({
   default: ({ children }: { children?: ReactNode }) => <div>{children}</div>
@@ -43,6 +44,6 @@ describe('CustomPolygonShelterDialog (M11)', () => {
       />
     )
 
-    expect(html).toContain(he.map.customPolygon.invalidCapacity.replace('{max}', '0'))
+    expect(html).toContain(formatBidiTemplate(he.map.customPolygon.invalidCapacity, { max: 0 }))
   })
 })

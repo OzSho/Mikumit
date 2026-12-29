@@ -6,6 +6,7 @@ import { MapEmptyState } from './map/MapEmptyState'
 import { MapWorkspace } from './map/MapWorkspace'
 import { useMapStore } from './stores/mapStore'
 import { useProjectStore } from './stores/projectStore'
+import { Bdi } from './ui/Bdi'
 
 function App(): React.JSX.Element {
   const project = useProjectStore((state) => state.project)
@@ -54,7 +55,11 @@ function App(): React.JSX.Element {
     content = (
       <div className="app-status app-status-error">
         <p>{he.app.loadError}</p>
-        {error !== undefined ? <p className="app-error-detail">{error}</p> : null}
+        {error !== undefined ? (
+          <p className="app-error-detail">
+            <Bdi>{error}</Bdi>
+          </p>
+        ) : null}
         <button
           type="button"
           className="map-button"

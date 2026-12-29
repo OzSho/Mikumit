@@ -72,7 +72,9 @@ describe('DeleteNodeDialog', () => {
     )
 
     expect(html).toContain(he.map.delete.warningTitle)
-    expect(html).toContain('מפות: 2, מקלטים: 1, קבוצות: 1, אזורי כיסוי: 0, שיוכים: 0')
+    expect(html).toContain(
+      'מפות: <bdi>2</bdi>, מקלטים: <bdi>1</bdi>, קבוצות: <bdi>1</bdi>, אזורי כיסוי: <bdi>0</bdi>, שיוכים: <bdi>0</bdi>'
+    )
     expect(html).toContain(he.map.delete.confirm)
   })
 

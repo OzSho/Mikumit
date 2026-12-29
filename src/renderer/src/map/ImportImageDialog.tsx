@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PickImageResult } from '../../../shared/data/mapsApi'
 import { he } from '../i18n/he'
+import { useModalFocus } from '../ui/useModalFocus'
 
 export interface ImportImageDialogProps {
   pick: PickImageResult
@@ -22,6 +23,12 @@ export function ImportImageDialog({
   error = null
 }: ImportImageDialogProps): React.JSX.Element {
   const [name, setName] = useState(defaultName)
+  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const dialogRef = useModalFocus<HTMLDivElement>()
+
+  useEffect(() => {
+    nameInputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -43,10 +50,12 @@ export function ImportImageDialog({
   return (
     <div className="modal-backdrop" role="presentation">
       <div
+        ref={dialogRef}
         className="modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-image-dialog-title"
+        tabIndex={-1}
       >
         <h2 id="import-image-dialog-title">{title}</h2>
         <form onSubmit={handleSubmit}>
@@ -59,7 +68,7 @@ export function ImportImageDialog({
           </div>
           <div className="import-dimensions">
             <span>{he.map.importImage.dimensionsLabel}: </span>
-            <span dir="ltr">{`${pick.widthPx} × ${pick.heightPx} px`}</span>
+            <bdi dir="ltr">{`${pick.widthPx} × ${pick.heightPx} px`}</bdi>
           </div>
           <div className="modal-field">
             <label htmlFor="import-image-name">{he.map.importImage.nameLabel}</label>
@@ -69,7 +78,7 @@ export function ImportImageDialog({
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={busy}
-              autoFocus
+              ref={nameInputRef}
             />
           </div>
           {error !== null ? <p className="modal-error">{error}</p> : null}

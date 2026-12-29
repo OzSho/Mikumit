@@ -1,7 +1,10 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 import type { DataLocation, RepositoryAdapter, SaveResult } from '../../../shared/data/adapter'
 import { createEmptyProject } from '../../../shared/data/createEmptyProject'
-import { partitionLoadedMapNodes, type InvalidMapNodeEntry } from '../../../shared/map/vector/vectorNodes'
+import {
+  partitionLoadedMapNodes,
+  type InvalidMapNodeEntry
+} from '../../../shared/map/vector/vectorNodes'
 import { createDebouncedSave } from '../../../shared/data/debounce'
 import type { CoverageZone, Group, ProjectData, Shelter } from '../../../shared/domain/types'
 

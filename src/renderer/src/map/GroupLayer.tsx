@@ -2,6 +2,8 @@ import type { ID, MapNode, Group, Point2D } from '../../../shared/domain/types'
 import type { Viewport } from '../../../shared/map/fitViewport'
 import { positionForAggregation } from '../../../shared/map/aggregation'
 import { he } from '../i18n/he'
+import { useAppPalette } from '../theme/useAppPalette'
+import { formatBidiTemplate } from '../ui/bidi'
 import { MAP_FONT_PX } from './mapText'
 import { useEntityDrag } from './useEntityDrag'
 
@@ -17,8 +19,6 @@ export interface GroupLayerProps {
   calibrated: boolean
 }
 
-const GROUP_MARKER_COLOR = '#7c3aed'
-const GROUP_SELECTED_STROKE = '#2563eb'
 const GROUP_DOT_RADIUS_PX = MAP_FONT_PX.groupDotRadius
 const GROUP_BADGE_RADIUS_PX = MAP_FONT_PX.groupBadgeRadius
 const GROUP_BADGE_FONT_PX = MAP_FONT_PX.groupBadge
@@ -27,6 +27,13 @@ const GROUP_LABEL_FONT_PX = MAP_FONT_PX.groupLabel
 const GROUP_LABEL_OFFSET_PX = MAP_FONT_PX.groupLabelOffset
 
 function tooltipText(group: Group): string {
+  return formatBidiTemplate(he.map.entities.groupTooltip, {
+    label: group.label,
+    headcount: group.headcount
+  })
+}
+
+function ariaLabel(group: Group): string {
   return he.map.entities.groupTooltip
     .replace('{label}', group.label)
     .replace('{headcount}', String(group.headcount))
@@ -43,6 +50,7 @@ export function GroupLayer({
   onMoveGroup,
   calibrated
 }: GroupLayerProps): React.JSX.Element | null {
+  const mapColors = useAppPalette().map
   const selectedGroup =
     selectedGroupId === null ? null : (groups.find((group) => group.id === selectedGroupId) ?? null)
   const selectedOrigin =
@@ -100,7 +108,16 @@ export function GroupLayer({
         return (
           <g
             key={group.id}
+            role="button"
+            tabIndex={0}
+            aria-label={ariaLabel(group)}
             onClick={(event) => {
+              event.stopPropagation()
+              onSelectGroup(group.id)
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return
+              event.preventDefault()
               event.stopPropagation()
               onSelectGroup(group.id)
             }}
@@ -112,18 +129,34 @@ export function GroupLayer({
               cx={displayPosition.x}
               cy={displayPosition.y}
               r={dotRadius}
-              fill={GROUP_MARKER_COLOR}
-              stroke={isSelected ? GROUP_SELECTED_STROKE : '#ffffff'}
+              fill={mapColors.groupMarker}
+              stroke={isSelected ? mapColors.groupSelected : mapColors.entityHalo}
               strokeWidth={isSelected ? 3 : 1.5}
               vectorEffect="non-scaling-stroke"
             />
+            <text
+              className="group-marker-label"
+              dir="rtl"
+              x={displayPosition.x}
+              y={labelY}
+              textAnchor="middle"
+              fontSize={labelFontSize}
+              fontWeight={600}
+              fill={mapColors.groupLabel}
+              stroke={mapColors.labelHalo}
+              strokeWidth={3 / scale}
+              strokeLinejoin="round"
+              paintOrder="stroke"
+            >
+              {group.label}
+            </text>{' '}
             <g className="group-marker-badge" pointerEvents="none">
               <circle
                 cx={displayPosition.x}
                 cy={badgeCenterY}
                 r={badgeRadius}
-                fill={GROUP_MARKER_COLOR}
-                stroke="#ffffff"
+                fill={mapColors.groupMarker}
+                stroke={mapColors.entityHalo}
                 strokeWidth={1.5}
                 vectorEffect="non-scaling-stroke"
               />
@@ -134,26 +167,11 @@ export function GroupLayer({
                 dominantBaseline="central"
                 fontSize={badgeFontSize}
                 fontWeight={700}
-                fill="#ffffff"
+                fill={mapColors.groupBadgeText}
               >
                 {group.headcount}
               </text>
             </g>
-            <text
-              className="group-marker-label"
-              x={displayPosition.x}
-              y={labelY}
-              textAnchor="middle"
-              fontSize={labelFontSize}
-              fontWeight={600}
-              fill="#4c1d95"
-              stroke="#ffffff"
-              strokeWidth={3 / scale}
-              strokeLinejoin="round"
-              paintOrder="stroke"
-            >
-              {group.label}
-            </text>
           </g>
         )
       })}

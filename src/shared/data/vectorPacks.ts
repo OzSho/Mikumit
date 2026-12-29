@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import { constants as fsConstants } from 'node:fs'
-import { copyFile, mkdir, open, readdir, readFile, rename, rm, stat, unlink } from 'node:fs/promises'
+import {
+  copyFile,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  unlink
+} from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import type { PMTiles, Source } from 'pmtiles'
 import { isValidBounds } from '../map/vector/geoFrame'
@@ -38,9 +48,7 @@ const ERROR_UNSUPPORTED_TILE_TYPE = 'packs.unsupportedTileType'
 const ERROR_INVALID_TILE = 'packs.invalidTile'
 const ERROR_NOT_FOUND = 'packs.notFound'
 
-export type PackHeaderValidation =
-  | ({ ok: true } & PackHeaderInfo)
-  | { ok: false; error: string }
+export type PackHeaderValidation = ({ ok: true } & PackHeaderInfo) | { ok: false; error: string }
 
 interface PacksIndexFile {
   schemaVersion: number
@@ -210,11 +218,7 @@ async function getArchive(filePath: string): Promise<PMTiles> {
 }
 
 export async function validatePackHeader(filePath: string): Promise<PackHeaderValidation> {
-  if (
-    typeof filePath !== 'string' ||
-    filePath.length === 0 ||
-    filePath.includes('\0')
-  ) {
+  if (typeof filePath !== 'string' || filePath.length === 0 || filePath.includes('\0')) {
     return { ok: false, error: ERROR_INVALID_SOURCE_PATH }
   }
   try {
@@ -266,15 +270,14 @@ export async function listPacks(dataDir: string): Promise<PackListEntry[]> {
       continue
     }
     const validation = await validatePackHeader(filePath)
-    const header =
-      validation.ok
-        ? {
-            minZoom: validation.minZoom,
-            maxZoom: validation.maxZoom,
-            bounds: validation.bounds,
-            tileType: validation.tileType
-          }
-        : emptyPackHeader()
+    const header = validation.ok
+      ? {
+          minZoom: validation.minZoom,
+          maxZoom: validation.maxZoom,
+          bounds: validation.bounds,
+          tileType: validation.tileType
+        }
+      : emptyPackHeader()
     entries.push({
       packId,
       fileName: `${packId}${PACK_FILE_EXTENSION}`,

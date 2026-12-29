@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { PickImageResult } from '../../../shared/data/mapsApi'
 import { he } from '../i18n/he'
 import { useProjectStore } from '../stores/projectStore'
+import { Bdi } from '../ui/Bdi'
 import { useMapStore } from '../stores/mapStore'
 import { CreateVectorMapDialog } from '../dialogs/CreateVectorMapDialog'
 import { ImportImageDialog } from './ImportImageDialog'
@@ -86,7 +87,11 @@ export function MapEmptyState({ onOpenAbout }: { onOpenAbout?: () => void }): Re
       <button type="button" className="map-button" onClick={() => onOpenAbout?.()}>
         {he.about.open}
       </button>
-      {error !== null ? <p className="modal-error">{error}</p> : null}
+      {error !== null ? (
+        <p className="modal-error">
+          <Bdi>{error}</Bdi>
+        </p>
+      ) : null}
       {createVectorOpen ? (
         <CreateVectorMapDialog open onClose={() => setCreateVectorOpen(false)} />
       ) : null}

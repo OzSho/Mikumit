@@ -11,6 +11,7 @@ import { he } from '../i18n/he'
 import type { ReportType } from '../reports/reportUi'
 import { useMapStore } from '../stores/mapStore'
 import { useProjectStore } from '../stores/projectStore'
+import { Bdi } from '../ui/Bdi'
 import { formatPercent } from './format'
 
 export interface ZoneDetailPanelProps {
@@ -74,13 +75,21 @@ export function ZoneDetailPanel({
         <h3 className="detail-section-title">{he.zoneDetail.metricsTitle}</h3>
         <dl className="detail-grid">
           <dt>{he.zoneDetail.demand}</dt>
-          <dd>{metrics.demandPeople}</dd>
+          <dd>
+            <Bdi>{metrics.demandPeople}</Bdi>
+          </dd>
           <dt>{he.zoneDetail.covered}</dt>
-          <dd>{metrics.coveredPeople}</dd>
+          <dd>
+            <Bdi>{metrics.coveredPeople}</Bdi>
+          </dd>
           <dt>{he.zoneDetail.coveragePercent}</dt>
-          <dd>{formatPercent(metrics.coveragePercent)}</dd>
+          <dd>
+            <Bdi>{formatPercent(metrics.coveragePercent)}</Bdi>
+          </dd>
           <dt>{he.zoneDetail.uncoveredCount}</dt>
-          <dd>{uncoveredGroups.length}</dd>
+          <dd>
+            <Bdi>{uncoveredGroups.length}</Bdi>
+          </dd>
         </dl>
         <button
           type="button"

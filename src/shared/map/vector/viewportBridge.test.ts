@@ -58,10 +58,7 @@ describe('viewportBridge', () => {
 
   it('maps the pane center to the expected lon/lat', () => {
     const view = viewportToMapLibre(0, 0, 10, TEL_AVIV, PANE.width, PANE.height)
-    const expected = metersToLonLat(
-      { x: PANE.width / 2 / 10, y: PANE.height / 2 / 10 },
-      TEL_AVIV
-    )
+    const expected = metersToLonLat({ x: PANE.width / 2 / 10, y: PANE.height / 2 / 10 }, TEL_AVIV)
     expect(view.center[0]).toBeCloseTo(expected.lon, 10)
     expect(view.center[1]).toBeCloseTo(expected.lat, 10)
   })

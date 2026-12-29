@@ -124,7 +124,6 @@ describe('createChildMapNode', () => {
   })
 })
 
-
 const PACK_ID = '123e4567-e89b-12d3-a456-426614174000'
 const BOUNDS = { north: 32.09, south: 32.08, east: 34.79, west: 34.77 }
 
@@ -172,8 +171,22 @@ describe('vector map node factories and names', () => {
 
   it('gap-fills vector default names by depth', () => {
     const nodes: MapNode[] = [
-      { ...createRootVectorMapNode({ name: 'מפה וקטורית 1', packId: PACK_ID, bounds: BOUNDS, defaultAlertSeconds: 60 }) },
-      { ...createRootVectorMapNode({ name: 'מפה וקטורית 3', packId: PACK_ID, bounds: BOUNDS, defaultAlertSeconds: 60 }) }
+      {
+        ...createRootVectorMapNode({
+          name: 'מפה וקטורית 1',
+          packId: PACK_ID,
+          bounds: BOUNDS,
+          defaultAlertSeconds: 60
+        })
+      },
+      {
+        ...createRootVectorMapNode({
+          name: 'מפה וקטורית 3',
+          packId: PACK_ID,
+          bounds: BOUNDS,
+          defaultAlertSeconds: 60
+        })
+      }
     ]
     expect(defaultVectorNodeName(0, nodes)).toBe('מפה וקטורית 2')
     expect(defaultVectorNodeName(1, [{ ...nodes[0], name: 'אזור 1' }])).toBe('אזור 2')
